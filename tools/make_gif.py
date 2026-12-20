@@ -22,16 +22,17 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 
 # name, build defines, first and last frame, title (no game started)
+# (the stages: NOCUT, no cutscene before them)
 CLIPS = [
     ("title", "CHEAT", 60, 240, True),
-    ("stage1", "CHEAT", 1580, 1820, False),
-    ("boss1", "CHEAT BOSSTEST", 1100, 1340, False),
-    ("stage2", "CHEAT STAGE2TEST", 1500, 1740, False),
-    ("boss2", "CHEAT BOSSTEST STAGE2TEST", 1200, 1440, False),
-    ("stage3", "CHEAT STAGE3TEST", 1850, 2090, False),
-    ("boss3", "CHEAT BOSSTEST STAGE3TEST", 3900, 4140, False),
-    ("stage4", "CHEAT STAGE4TEST", 1150, 1390, False),
-    ("boss4", "CHEAT BOSSTEST STAGE4TEST", 1800, 2040, False),
+    ("stage1", "CHEAT NOCUT", 1580, 1820, False),
+    ("boss1", "CHEAT NOCUT BOSSTEST", 1100, 1340, False),
+    ("stage2", "CHEAT NOCUT STAGE2TEST", 1500, 1740, False),
+    ("boss2", "CHEAT NOCUT BOSSTEST STAGE2TEST", 1200, 1440, False),
+    ("stage3", "CHEAT NOCUT STAGE3TEST", 1850, 2090, False),
+    ("boss3", "CHEAT NOCUT BOSSTEST STAGE3TEST", 3900, 4140, False),
+    ("stage4", "CHEAT NOCUT STAGE4TEST", 1150, 1390, False),
+    ("boss4", "CHEAT NOCUT BOSSTEST STAGE4TEST", 1800, 2040, False),
 ]
 
 

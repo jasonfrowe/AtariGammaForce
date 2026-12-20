@@ -42,7 +42,7 @@ work.
 | | |
 |---|---|
 | ![The title screen](docs/screenshots/title.png) | ![Stage 1, SKY FORTRESS](docs/screenshots/stage1.png) |
-| The title: the logo's palette cycles, as in Astro Wing | Stage 1, SKY FORTRESS |
+| The title: the logo's palette cycles, as in Astro Wing; the ship either side | Stage 1, SKY FORTRESS |
 | ![The GAMMA CORE](docs/screenshots/boss1.png) | ![Stage 2, NEON SPIRES](docs/screenshots/stage2.png) |
 | The GAMMA CORE | Stage 2, NEON SPIRES: the city winds and splits |
 | ![The SPIRE WARDEN](docs/screenshots/boss2.png) | ![Stage 3, IRON TIDE](docs/screenshots/stage3.png) |
@@ -51,6 +51,21 @@ work.
 | LEVIATHAN, the battleship, part of the map | Stage 4, SCORCHED SANDS: trains on the railway |
 | ![DUNE WYRM](docs/screenshots/boss4.png) | ![The results](docs/screenshots/results.png) |
 | DUNE WYRM, a chain of eleven sprites | The results after a boss |
+
+### The story
+
+A cutscene plays before every stage and after the last: a picture, or
+the speaker's portrait, over teletype text. The pictures' colors move
+(launch lights counting down, flares, the cities lighting up again).
+
+| | |
+|---|---|
+| ![The prologue: the launch tube](docs/screenshots/cut_prologue.png) | ![A briefing: Maya](docs/screenshots/cut_briefing.png) |
+| The prologue: the launch tube under the sea | A briefing: Captain Maya Kestrel, before stage 2 |
+| ![Act 1: atmospheric breakout](docs/screenshots/cut_act1.png) | ![Act 2: into the deep field](docs/screenshots/cut_act2.png) |
+| Act 1: booster separation, Halo Station ahead | Act 2: the asteroid drift and the hive |
+| ![Act 3: the solar corona](docs/screenshots/cut_act3.png) | ![The epilogue: a quiet Sun](docs/screenshots/cut_epilogue.png) |
+| Act 3: the corona, and Gamma Prime | The epilogue: a quiet Sun, Earth's cities lit |
 
 Screenshots and the GIF above are from the A7800 emulator (`tools/play.sh`;
 `tools/make_gif.py` records the GIF), at twice size.

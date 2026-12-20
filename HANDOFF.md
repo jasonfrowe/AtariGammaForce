@@ -24,8 +24,8 @@ Cutscene graphics pass:
 - [ ] Title: glints drifting down the sea (needs a new 2-4 px sprite in the shared sheet, bank 17's gfx).
 - [x] Portraits: Maya, Thorne and Gamma redrawn after the concept art (Gamma's shows only in the manual:
       it speaks in act 3, a full-picture scene).
-- [ ] README: add the new cutscenes (screenshots or a GIF). <- next
-- [ ] Jukebox: a picture for the stage each track belongs to (bank 11, ~1.2 KB free).
+- [x] README: the story's screenshots; the title shot and the GIF retaken (make_gif.py: NOCUT for the stages).
+- [ ] Jukebox: a picture for the stage each track belongs to (bank 11, ~1.2 KB free). <- next
 - [ ] Briefings for stages 2-5 and 7: scene pictures (bank 12 has 166 bytes: needs a move to a roomier bank).
 - [ ] Portraits: blink / mouth flap while the text types (portrait DLs are in RAM at $1C00).
 - [ ] Cutscenes: per-zone background gradients (more NMIs; risky, see d7fcb2a).
