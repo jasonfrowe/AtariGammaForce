@@ -223,7 +223,11 @@ jd_line
      asl
      asl
      tay                     ; Y = its object in zone 7's list
+     cpx #3
      lda $27FD
+     bcc jd_side             ; (the right half the other way: a mirror)
+     eor #1
+jd_side
      beq jd_right
      lda $27F1,x
      sec
@@ -251,9 +255,9 @@ jb_dance_end
      endif
      ds $78 - (jb_dance_end - jb_dance), 0
   .byte <ship0,124,>ship0,24,<ship0,124,>ship0,120,0,0,0,$60,26,236,0,<ship1
-  .byte 124,>ship1,24,<ship1,124,>ship1,120,0,0,<dart,158,>dart,28,<saucer,190,>saucer
-  .byte 48,<drone,222,>drone,68,<drone,222,>drone,84,<saucer,190,>saucer,104,<dart,158,>dart
-  .byte 124,0,0,0,1,2,2,1,0,28,48,68,84,104,124,<dart
+  .byte 124,>ship1,24,<ship1,124,>ship1,120,0,0,<dart,158,>dart,18,<saucer,190,>saucer
+  .byte 38,<drone,222,>drone,56,<drone,222,>drone,96,<saucer,190,>saucer,114,<dart,158,>dart
+  .byte 134,0,0,0,1,2,2,1,0,18,38,56,96,114,134,<dart
   .byte <saucer,<drone,<drone,<saucer,<dart,0
 DANCE_N = 70
 jb_ram0

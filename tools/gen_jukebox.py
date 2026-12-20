@@ -76,8 +76,9 @@ TRACKROW = 1                          # its text: "TRACK 07 OF 22"
 
 # The dancers: the ship either side of JUKEBOX (zones 0-1), swinging out
 # with the bass, and a chorus line of enemies in zone 7, each moving with
-# its voice (darts the lead, saucers the bass, drones the drums), the line
-# stepping the other way, and to its other frame, on each drum hit. All
+# its voice (darts the lead, saucers the bass, drones the drums), the two
+# halves mirrored (in together, out together), each stepping the other way,
+# and to its other frame, on each drum hit. All
 # the fixed bank's sprites, so they show whatever bank a track plays from.
 # Their RAM: stage 5's and boss 4's arrays (set up as those begin) and the
 # unused bytes after them; jb_anim ends by jumping to their code.
@@ -85,8 +86,10 @@ DANCE = 0x2740                        # the code (only relative branches)
 DANCE_DATA = 0x27B8                   # its display lists and tables
 DANCE_END = 0x2800
 SHIPX = (24, 120)                     # the ships' x (16 wide; JUKEBOX is at 52-107)
-CHORUS = [("dart", 4, 0, 28), ("saucer", 5, 1, 48), ("drone", 6, 2, 68),
-          ("drone", 6, 2, 84), ("saucer", 5, 1, 104), ("dart", 4, 0, 124)]   # image, palette, voice, x
+# (image, palette, voice, x: in pairs about the middle, x + 8 = 160 - x';
+# the middle pair 40 apart: each steps in up to 15, and is 8 wide)
+CHORUS = [("dart", 4, 0, 18), ("saucer", 5, 1, 38), ("drone", 6, 2, 56),
+          ("drone", 6, 2, 96), ("saucer", 5, 1, 114), ("dart", 4, 0, 134)]
 
 
 def centre(t):
@@ -275,7 +278,11 @@ jd_line
      asl
      asl
      tay                     ; Y = its object in zone 7's list
+     cpx #{len(CHORUS) // 2}
      lda ${step:04X}
+     bcc jd_side             ; (the right half the other way: a mirror)
+     eor #1
+jd_side
      beq jd_right
      lda ${home:04X},x
      sec

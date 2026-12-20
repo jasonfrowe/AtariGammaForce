@@ -243,8 +243,9 @@ hue. It ends by jumping to the dancers ($2740, also copied from bank 11,
 with their display lists and tables at $27B8: stage 5's and boss 4's
 arrays, free outside play): the ship either side of JUKEBOX (zones 0-1)
 and a line of six enemies in zone 7, all fixed-bank sprites, so they show
-whichever bank a track plays from. Each moves with its voice's meter, and
-on a drum hit the line steps the other way and changes frame.
+whichever bank a track plays from. Each moves with its voice's meter, the
+line's two halves mirrored (in together, out together), and on a drum hit
+each steps the other way and changes frame.
 
 The high score table is bank 12's too (its entry at $8803): 7800basic's
 hiscore.asm, inlined in that bank's DMA hole without its high score font,
