@@ -42,7 +42,7 @@ work.
 | | |
 |---|---|
 | ![The title screen](docs/screenshots/title.png) | ![Stage 1, SKY FORTRESS](docs/screenshots/stage1.png) |
-| The title: the logo's palette cycles, as in Astro Wing; the ship either side | Stage 1, SKY FORTRESS |
+| The title: the logo's palette cycles, as in Astro Wing; the ship either side, glints drifting down the sea | Stage 1, SKY FORTRESS |
 | ![The GAMMA CORE](docs/screenshots/boss1.png) | ![Stage 2, NEON SPIRES](docs/screenshots/stage2.png) |
 | The GAMMA CORE | Stage 2, NEON SPIRES: the city winds and splits |
 | ![The SPIRE WARDEN](docs/screenshots/boss2.png) | ![Stage 3, IRON TIDE](docs/screenshots/stage3.png) |
