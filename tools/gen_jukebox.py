@@ -74,6 +74,20 @@ METER_ZONES = (9, 10)
 BAR_HUES = [0x40, 0x90, 0x10]         # lead pink, bass blue, drums gold
 TRACKROW = 1                          # its text: "TRACK 07 OF 22"
 
+# The dancers: the ship either side of JUKEBOX (zones 0-1), swinging out
+# with the bass, and a chorus line of enemies in zone 7, each moving with
+# its voice (darts the lead, saucers the bass, drones the drums), the line
+# stepping the other way, and to its other frame, on each drum hit. All
+# the fixed bank's sprites, so they show whatever bank a track plays from.
+# Their RAM: stage 5's and boss 4's arrays (set up as those begin) and the
+# unused bytes after them; jb_anim ends by jumping to their code.
+DANCE = 0x2740                        # the code (only relative branches)
+DANCE_DATA = 0x27B8                   # its display lists and tables
+DANCE_END = 0x2800
+SHIPX = (24, 120)                     # the ships' x (16 wide; JUKEBOX is at 52-107)
+CHORUS = [("dart", 4, 0, 28), ("saucer", 5, 1, 48), ("drone", 6, 2, 68),
+          ("drone", 6, 2, 84), ("saucer", 5, 1, 104), ("dart", 4, 0, 124)]   # image, palette, voice, x
+
 
 def centre(t):
     t = t[:W]
@@ -193,9 +207,106 @@ ja_title2
      beq ja_done
      dec ${flash:04X}
 ja_done
-     rts
+     jmp ${DANCE:04X}             ; the dancers (their code: in RAM)
 jb_code_end
 """.splitlines()
+
+
+def dance():
+    """The dancers' code (copied to DANCE) and their RAM (at DANCE_DATA):
+    the display lists of zones 0, 1 (JUKEBOX's text and the ships' lower
+    halves) and 7, and their tables. Returns (code lines, data tokens, the
+    three lists' addresses)."""
+    lev, flash = VARS, VARS + 5
+    dl0 = DANCE_DATA                                  # 2 objects
+    dl1 = dl0 + 10                                    # JUKEBOX (5 bytes) and 2 objects
+    dl7 = dl1 + 15                                    # 6 objects
+    voice = dl7 + 4 * len(CHORUS) + 2
+    home, glo = voice + 6, voice + 12
+    step = glo + 6
+    assert step < DANCE_END, hex(step)
+    tok = []
+    for strip in ("ship0",):
+        for x in SHIPX:
+            tok += [f"<{strip}", str((3 << 5) | ((-4) & 31)), f">{strip}", str(x)]
+    tok += ["0", "0"]
+    row = ROWS                                        # JUKEBOX's row (LINES[0])
+    tok += [str(row & 255), "$60", str(row >> 8), str((LINES[0][1] << 5) | ((-W) & 31)), "0"]
+    for x in SHIPX:
+        tok += ["<ship1", str((3 << 5) | ((-4) & 31)), ">ship1", str(x)]
+    tok += ["0", "0"]
+    for img, pal, _, x in CHORUS:
+        tok += [f"<{img}", str((pal << 5) | ((-2) & 31)), f">{img}", str(x)]
+    tok += ["0", "0"]
+    tok += [str(v) for _, _, v, _ in CHORUS]
+    tok += [str(x) for _, _, _, x in CHORUS]
+    tok += [f"<{img}" for img, _, _, _ in CHORUS]
+    tok += ["0"]                                      # the step
+    assert len(tok) == step + 1 - DANCE_DATA, (len(tok), step + 1 - DANCE_DATA)
+    code = f"""; the dancers: run at ${DANCE:04X} (copied by jb_setup), from jb_anim
+jb_dance
+     lda ${flash:04X}             ; a drum hit (jb_anim's flash, 4 as it hits): the line steps
+     cmp #4
+     bne jd_ships
+     lda ${step:04X}
+     eor #1
+     sta ${step:04X}
+jd_ships
+     lda ${lev + 1:04X}           ; the ships swing out with the bass
+     lsr
+     sta temp3
+     lda #{SHIPX[0]}
+     sec
+     sbc temp3
+     sta ${dl0 + 3:04X}
+     sta ${dl1 + 5 + 3:04X}
+     lda #{SHIPX[1]}
+     clc
+     adc temp3
+     sta ${dl0 + 7:04X}
+     sta ${dl1 + 5 + 7:04X}
+     ldx #{len(CHORUS) - 1}
+jd_line
+     ldy ${voice:04X},x           ; each moves with its voice (up to 15)
+     lda ${lev:04X},y
+     lsr
+     sta temp3
+     txa
+     asl
+     asl
+     tay                     ; Y = its object in zone 7's list
+     lda ${step:04X}
+     beq jd_right
+     lda ${home:04X},x
+     sec
+     sbc temp3
+     sta ${dl7 + 3:04X},y
+     lda ${glo:04X},x
+     clc
+     adc #2                  ; (its other frame: 2 bytes on, in the same page)
+     bcc jd_set
+jd_right
+     lda ${home:04X},x
+     clc
+     adc temp3
+     sta ${dl7 + 3:04X},y
+     lda ${glo:04X},x
+jd_set
+     sta ${dl7:04X},y
+     dex
+     bpl jd_line
+     rts
+jb_dance_end
+     if jb_dance_end - jb_dance > ${DANCE_DATA - DANCE:02X}
+       echo "ERROR: the dancers' code is too long for its RAM"
+       err
+     endif
+     ds ${DANCE_DATA - DANCE:02X} - (jb_dance_end - jb_dance), 0
+""".splitlines()
+    data = []
+    for k in range(0, len(tok), 16):
+        data.append("  .byte " + ",".join(tok[k:k + 16]))
+    return code + data, len(tok), (dl0, dl1, dl7)
 
 
 def main():
@@ -236,6 +347,19 @@ def main():
            "     inx",
            "     cpx #jb_code_end-jb_code",
            "     bne jb_copyc",
+           "     ldx #0                  ; the dancers into RAM",
+           "jb_copyd",
+           "     lda jb_dance,x",
+           f"     sta ${DANCE:04X},x",
+           "     inx",
+           f"     cpx #{DANCE_DATA - DANCE}+DANCE_N",
+           "     bne jb_copyd",
+           "     ; the dancers' colors: the game's (the ship's P3, the enemies' P4-P6)",
+           f"     lda #${ga.PAL_CODES[3][0]:02X}", "     sta P3C1", f"     lda #${ga.PAL_CODES[3][1]:02X}", "     sta P3C2",
+           f"     lda #${ga.PAL_CODES[4][0]:02X}", "     sta P4C1", f"     lda #${ga.PAL_CODES[4][1]:02X}", "     sta P4C2",
+           f"     lda #${ga.PAL_CODES[4][2]:02X}", "     sta P4C3",
+           f"     lda #${ga.PAL_CODES[5][0]:02X}", "     sta P5C1", f"     lda #${ga.PAL_CODES[5][1]:02X}", "     sta P5C2",
+           f"     lda #${ga.PAL_CODES[6][0]:02X}", "     sta P6C1", f"     lda #${ga.PAL_CODES[6][1]:02X}", "     sta P6C2",
            "     ; the colors: a dark blue, the font's (its slot 3) in palettes 3, 5, 6",
            f"     lda #${ga.nearest((0, 20, 60)):02X}",
            "     sta BACKGRND",
@@ -262,6 +386,8 @@ def main():
            "     sta CTRL",
            "     rts",
            ""] + anim_code()
+    dcode, dn, (dl0, dl1, dl7) = dance()
+    out += dcode + [f"DANCE_N = {dn}"]
     ram = bytearray(0x700)
 
     def put(addr, data):
@@ -286,7 +412,8 @@ def main():
         if z in METER_ZONES:
             continue
         flags = 0x0F | (0x80 if z == 0 else 0)
-        dll.append((flags, zone_dl[z][0] if z in zone_dl else EMPTY))
+        dancers = {0: dl0, 1: dl1, 7: dl7}         # (zone 1: JUKEBOX's text, then the ships)
+        dll.append((flags, dancers.get(z, zone_dl[z][0] if z in zone_dl else EMPTY)))
     dll += [(0xC3, EMPTY), (0xCF, EMPTY), (0x4F, EMPTY), (0x4F, EMPTY), (0x4F, EMPTY)]
     assert 3 * len(dll) <= DLS - DLL, len(dll)
     b = []

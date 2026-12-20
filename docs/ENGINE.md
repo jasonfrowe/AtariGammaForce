@@ -225,7 +225,12 @@ keeps its tables and variables at $19E4): three meters, the music's lead,
 bass and drums, from each voice's next envelope volume (the drums' next
 AUDC), drawn as 1-line zones that share one display list per bar,
 reading a line of $FF bytes; and, on each drum hit, a step of the title's
-hue.
+hue. It ends by jumping to the dancers ($2740, also copied from bank 11,
+with their display lists and tables at $27B8: stage 5's and boss 4's
+arrays, free outside play): the ship either side of JUKEBOX (zones 0-1)
+and a line of six enemies in zone 7, all fixed-bank sprites, so they show
+whichever bank a track plays from. Each moves with its voice's meter, and
+on a drum hit the line steps the other way and changes frame.
 
 The high score table is bank 12's too (its entry at $8803): 7800basic's
 hiscore.asm, inlined in that bank's DMA hole without its high score font,

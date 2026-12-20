@@ -31,6 +31,32 @@ jb_copyc
      inx
      cpx #jb_code_end-jb_code
      bne jb_copyc
+     ldx #0                  ; the dancers into RAM
+jb_copyd
+     lda jb_dance,x
+     sta $2740,x
+     inx
+     cpx #120+DANCE_N
+     bne jb_copyd
+     ; the dancers' colors: the game's (the ship's P3, the enemies' P4-P6)
+     lda #$83
+     sta P3C1
+     lda #$0A
+     sta P3C2
+     lda #$41
+     sta P4C1
+     lda #$35
+     sta P4C2
+     lda #$3D
+     sta P4C3
+     lda #$90
+     sta P5C1
+     lda #$86
+     sta P5C2
+     lda #$F3
+     sta P6C1
+     lda #$1A
+     sta P6C2
      ldx #JB_N-1
 jb_tab
      lda jb_banks,x
@@ -163,11 +189,76 @@ ja_title2
      beq ja_done
      dec $19F5
 ja_done
-     rts
+     jmp $2740             ; the dancers (their code: in RAM)
 jb_code_end
+; the dancers: run at $2740 (copied by jb_setup), from jb_anim
+jb_dance
+     lda $19F5             ; a drum hit (jb_anim's flash, 4 as it hits): the line steps
+     cmp #4
+     bne jd_ships
+     lda $27FD
+     eor #1
+     sta $27FD
+jd_ships
+     lda $19F1           ; the ships swing out with the bass
+     lsr
+     sta temp3
+     lda #24
+     sec
+     sbc temp3
+     sta $27BB
+     sta $27CA
+     lda #120
+     clc
+     adc temp3
+     sta $27BF
+     sta $27CE
+     ldx #5
+jd_line
+     ldy $27EB,x           ; each moves with its voice (up to 15)
+     lda $19F0,y
+     lsr
+     sta temp3
+     txa
+     asl
+     asl
+     tay                     ; Y = its object in zone 7's list
+     lda $27FD
+     beq jd_right
+     lda $27F1,x
+     sec
+     sbc temp3
+     sta $27D4,y
+     lda $27F7,x
+     clc
+     adc #2                  ; (its other frame: 2 bytes on, in the same page)
+     bcc jd_set
+jd_right
+     lda $27F1,x
+     clc
+     adc temp3
+     sta $27D4,y
+     lda $27F7,x
+jd_set
+     sta $27D1,y
+     dex
+     bpl jd_line
+     rts
+jb_dance_end
+     if jb_dance_end - jb_dance > $78
+       echo "ERROR: the dancers' code is too long for its RAM"
+       err
+     endif
+     ds $78 - (jb_dance_end - jb_dance), 0
+  .byte <ship0,124,>ship0,24,<ship0,124,>ship0,120,0,0,0,$60,26,236,0,<ship1
+  .byte 124,>ship1,24,<ship1,124,>ship1,120,0,0,<dart,158,>dart,28,<saucer,190,>saucer
+  .byte 48,<drone,222,>drone,68,<drone,222,>drone,84,<saucer,190,>saucer,104,<dart,158,>dart
+  .byte 124,0,0,0,1,2,2,1,0,28,48,68,84,104,124,<dart
+  .byte <saucer,<drone,<drone,<saucer,<dart,0
+DANCE_N = 70
 jb_ram0
-  .byte 70,25,224,64,25,224,64,25,224,143,25,224,15,25,128,15,25,224,15,25,136,15,25,224,15,25,144,15,25,152,15,25
-  .byte 224,15,25,160,8,25,224,0,25,192,0,25,192,0,25,192,0,25,192,0,25,192,2,25,224,0,25,198,0,25,198,0
+  .byte 70,25,224,64,25,224,64,25,224,143,39,184,15,39,194,15,25,224,15,25,136,15,25,224,15,25,144,15,25,152,15,39
+  .byte 209,15,25,160,8,25,224,0,25,192,0,25,192,0,25,192,0,25,192,0,25,192,2,25,224,0,25,198,0,25,198,0
   .byte 25,198,0,25,198,0,25,198,2,25,224,0,25,204,0,25,204,0,25,204,0,25,204,0,25,204,1,25,224,15,25,168
   .byte 15,25,176,15,25,184,195,25,224,207,25,224,79,25,224,79,25,224,79,25,224,0,0,0,0,0,0,0,0,0,0,0
   .byte 0,96,26,236,0,0,0,0,20,96,26,108,0,0,0,0,40,96,26,172,0,0,0,0,60,96,26,108,0,0,0,0

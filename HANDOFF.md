@@ -25,7 +25,8 @@ Cutscene graphics pass:
 - [x] Portraits: Maya, Thorne and Gamma redrawn after the concept art (Gamma's shows only in the manual:
       it speaks in act 3, a full-picture scene).
 - [x] README: the story's screenshots; the title shot and the GIF retaken (make_gif.py: NOCUT for the stages).
-- [ ] Jukebox: a picture for the stage each track belongs to (bank 11, ~1.2 KB free). <- next
+- [x] Jukebox: the ship and enemies (fixed-bank sprites) dance to the meters.
+- [ ] Jukebox, maybe: story art for the story tracks (their own banks hold it; needs a 96-line layout).
 - [ ] Briefings for stages 2-5 and 7: scene pictures (bank 12 has 166 bytes: needs a move to a roomier bank).
 - [ ] Portraits: blink / mouth flap while the text types (portrait DLs are in RAM at $1C00).
 - [ ] Cutscenes: per-zone background gradients (more NMIs; risky, see d7fcb2a).
