@@ -57,6 +57,13 @@ cs14_pals
 cs14_palnext
      cpx #32
      bcc cs14_pals
+     if 1
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs14_ago
+     endif
      ldx cs_idx
      lda cs14_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs14_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 1
+     jsr cs14_anim
+     endif
      lda cs_state
      bne cs14_wait
      jsr cs14_type
@@ -143,6 +153,33 @@ cs14_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 1
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs14_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs14_anim
+     ldx cs_idx
+     lda cs14_arate,x
+     beq cs14_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs14_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs14_ago
+     dec cs_hold
+cs14_ago
+     ldx cs_idx
+     lda cs14_agohi,x
+     pha
+     lda cs14_agolo,x
+     pha
+cs14_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
@@ -505,6 +542,23 @@ cs14_dlllo .byte <cs14_dll8
 cs14_dllhi .byte >cs14_dll8
 cs14_pallo .byte <cs14_pal8
 cs14_palhi .byte >cs14_pal8
+cs14_arate .byte 4
+cs14_agolo .byte <(cs14_anim8-1)
+cs14_agohi .byte >(cs14_anim8-1)
+cs14_anim8
+     lda cs_step
+     and #15
+     tax
+     lda cs14_a8_0,x
+     sta P3C2
+     lda cs_step
+     and #15
+     tax
+     lda cs14_a8_1,x
+     sta P2C3
+     rts
+cs14_a8_0 .byte $3C,$3C,$3D,$3E,$3F,$3E,$3D,$3C,$3B,$3A,$39,$38,$38,$39,$3A,$3B
+cs14_a8_1 .byte $54,$54,$54,$54,$54,$54,$54,$54,$55,$56,$58,$56,$55,$54,$54,$54
 cs14_text8
   .byte 0,15,14,13,0,17,28,25,31,24,14,0,13,25,24,30,28,25,22,0,45,45,0,14
   .byte 28,37,0,30,18,25,28,24,15,64,30,18,15,0,23,25,25,24,0,16,11,22,22,29

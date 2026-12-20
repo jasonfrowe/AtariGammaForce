@@ -90,6 +90,11 @@ hs_cur      = $22EA ; the initial being entered (0-2)
 hs_t        = $22EB
 hs_rep      = $22EC ; the stick's repeat
 hs_fire     = $22ED
+; a cutscene's palette animation (gen_cutscenes.py ANIMS): the high score
+; screen's bytes, idle while a scene plays
+cs_tick     = $22EB ; frames into the step
+cs_step     = $22EC ; steps (loops: wraps)
+cs_hold     = $22ED ; steps (once: holds at 255)
 hs_x        = $22EE
 hs_y        = $22EF
 hs_c        = $22F0

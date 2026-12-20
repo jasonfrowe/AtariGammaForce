@@ -57,6 +57,13 @@ cs16_pals
 cs16_palnext
      cpx #32
      bcc cs16_pals
+     if 1
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs16_ago
+     endif
      ldx cs_idx
      lda cs16_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs16_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 1
+     jsr cs16_anim
+     endif
      lda cs_state
      bne cs16_wait
      jsr cs16_type
@@ -143,6 +153,33 @@ cs16_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 1
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs16_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs16_anim
+     ldx cs_idx
+     lda cs16_arate,x
+     beq cs16_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs16_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs16_ago
+     dec cs_hold
+cs16_ago
+     ldx cs_idx
+     lda cs16_agohi,x
+     pha
+     lda cs16_agolo,x
+     pha
+cs16_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
@@ -514,6 +551,30 @@ cs16_dlllo .byte <cs16_dll10
 cs16_dllhi .byte >cs16_dll10
 cs16_pallo .byte <cs16_pal10
 cs16_palhi .byte >cs16_pal10
+cs16_arate .byte 4
+cs16_agolo .byte <(cs16_anim10-1)
+cs16_agohi .byte >(cs16_anim10-1)
+cs16_anim10
+     ldx cs_hold
+     cpx #48
+     bcc cs16_a10_0x
+     ldx #48
+cs16_a10_0x
+     lda cs16_a10_0,x
+     sta P4C2
+     ldx cs_hold
+     cpx #78
+     bcc cs16_a10_1x
+     ldx #78
+cs16_a10_1x
+     lda cs16_a10_1,x
+     sta P4C1
+     rts
+cs16_a10_0 .byte $91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91
+ .byte $91,$91,$91,$91,$91,$91,$91,$91,$22,$91,$24,$91,$91,$26,$28,$2A,$2C
+cs16_a10_1 .byte $91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91
+ .byte $91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91,$91
+ .byte $91,$91,$91,$91,$91,$91,$12,$91,$14,$91,$16,$91,$18,$1A,$1D
 cs16_text10
   .byte 0,23,19,29,29,19,25,24,0,28,15,29,31,22,30,29,0,45,45,0,11,22,22,0
   .byte 24,25,23,19,24,11,22,64,17,11,23,23,11,0,26,28,19,23,15,0,18,11,29,0

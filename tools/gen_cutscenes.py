@@ -74,6 +74,93 @@ CUTPDL = 0x1C00                        # a briefing's portrait zones' display li
 WHITE, AMBER = 0x0F, 0x2A
 STRIPE = [(220, 40, 40), (250, 140, 20), (250, 230, 40)]   # red, orange, yellow
 
+
+# Palette animation: a picture's colors changed as the scene plays. Every
+# palette register that holds the color (in any of the picture's palettes)
+# takes the sequence's colors in turn, a step every "rate" frames. "loop"
+# repeats (a length that doesn't divide 256 hiccups as the clock wraps);
+# "once" plays through and holds its last.
+def _hold(color, steps):
+    return [color] * steps
+
+
+def _chase(colors, phase):
+    """A rotation of colors, from phase."""
+    n = len(colors)
+    return [colors[(phase - i) % n] for i in range(n)]
+
+
+ANIMS = {
+    # the launch: the lights blink red, then amber, then hold green; the
+    # rails' coils chase toward the tube's mouth
+    "prologue": {"rate": 4, "channels": [
+        (0x46, "once", [0x46, 0x46, 0x46, 0x42] * 11 + [0x2A, 0x2A, 0x2A, 0x24] * 6 + [0xCB]),
+        (0x9E, "loop", _chase([0x9E, 0x98, 0x93], 0)),
+        (0x98, "loop", _chase([0x9E, 0x98, 0x93], 1)),
+        (0x93, "loop", _chase([0x9E, 0x98, 0x93], 2)),
+    ]},
+    # the climb: the plume flickers, the station's beacons blink
+    "act1": {"rate": 3, "channels": [
+        (0x9E, "loop", [0x9E, 0x9E, 0x9C, 0x9E, 0x9F, 0x9E, 0x9C, 0x9E]),
+        (0x37, "loop", _hold(0x37, 12) + _hold(0x33, 4)),
+    ]},
+    # the deep field: the hive's eye pulses, its web shimmers
+    "act2": {"rate": 4, "channels": [
+        (0x3C, "loop", [0x3C, 0x3C, 0x3D, 0x3E, 0x3F, 0x3E, 0x3D, 0x3C,
+                        0x3B, 0x3A, 0x39, 0x38, 0x38, 0x39, 0x3A, 0x3B]),
+        (0x54, "loop", _hold(0x54, 8) + [0x55, 0x56, 0x58, 0x56, 0x55] + _hold(0x54, 3)),
+    ]},
+    # the grid back on: the night side's cities light up, a group at a time
+    "epilogue": {"rate": 4, "channels": [
+        (0x2C, "once", _hold(0x91, 40) + [0x22, 0x91, 0x24, 0x91, 0x91, 0x26, 0x28, 0x2A, 0x2C]),
+        (0x1D, "once", _hold(0x91, 70) + [0x12, 0x91, 0x14, 0x91, 0x16, 0x91, 0x18, 0x1A, 0x1D]),
+    ]},
+    # the corona: the hot rim and the prominences' cores flare, Gamma Prime's
+    # core pulses, the prisms glint
+    "act3": {"rate": 3, "channels": [
+        (0x2E, "loop", [0x2E, 0x2E, 0x2E, 0x2F, 0x3F, 0x2F, 0x2E, 0x2E,
+                        0x2E, 0x2D, 0x2C, 0x2D, 0x2E, 0x2E, 0x2E, 0x2E]),
+        (0x3A, "loop", [0x3A, 0x3A, 0x3B, 0x3C, 0x3D, 0x3C, 0x3B, 0x3A,
+                        0x3A, 0x39, 0x38, 0x38, 0x39, 0x3A, 0x3A, 0x3A]),
+        (0x0F, "loop", _hold(0x0F, 12) + [0x1F, 0x1E, 0x1D, 0x1E, 0x1F] + _hold(0x0F, 15)),
+        (0x9C, "loop", _hold(0x9C, 26) + [0x9E, 0x0F, 0x9E, 0x9C] + _hold(0x9C, 2)),
+    ]},
+}
+
+
+def anim_code(P, n, name, pals):
+    """A scene's palette animation: its routine (the clock: cs_step for
+    loops, cs_hold for once), or None. The registers: each palette's slots
+    that hold a channel's color."""
+    spec = ANIMS.get(name)
+    if not spec:
+        return None, []
+    code, data = [f"{P}anim{n}"], []
+    for c, (color, mode, seq) in enumerate(spec["channels"]):
+        regs = [f"P{i}C{k + 1}" for i, p in enumerate(pals) for k in range(3) if p[k] == color]
+        if not regs:
+            raise SystemExit(f"{name}: animated color ${color:02X} is in none of its palettes")
+        L = len(seq)
+        assert seq[0] == color or mode == "once", f"{name}: a loop starts on its color"
+        assert L <= 256, f"{name}: ${color:02X}'s sequence is {L} steps (256 at most)"
+        lab = f"{P}a{n}_{c}"
+        for k in range(0, L, 32):            # (dasm: lines of 32 at most)
+            data.append(f"{lab if k == 0 else ''} .byte " + ",".join(f"${v:02X}" for v in seq[k:k + 32]))
+        if mode == "loop":
+            if L == 256:
+                code += ["     ldx cs_step"]
+            elif L & (L - 1) == 0:
+                code += ["     lda cs_step", f"     and #{L - 1}", "     tax"]
+            else:                                # (the step mod L: a step's work, not a frame's)
+                code += ["     lda cs_step", "     sec", f"{lab}m", f"     sbc #{L}", f"     bcs {lab}m",
+                         f"     adc #{L}", "     tax"]
+        else:
+            code += ["     ldx cs_hold", f"     cpx #{L - 1}", f"     bcc {lab}x", f"     ldx #{L - 1}", f"{lab}x"]
+        code.append(f"     lda {lab},x")
+        code += [f"     sta {r}" for r in regs]
+    code.append("     rts")
+    return code, data
+
 CTRL_TEXT = 0x43                       # DMA on, 1-byte characters, 320A
 CTRL_GAME = 0x50                       # (gammaforce.bas: DMA on, 2-byte characters, 160A)
 GAMEFONT = 0xC0                        # the game's font (the last bank's character block)
@@ -303,6 +390,7 @@ def bank_files(bank, scenes, pages_font):
     # scenes
     table = {"kind": [], "pagelo": [], "pagehi": [], "dlllo": [], "dllhi": [], "pal": [], "h0": [], "h1": []}
     pal_lines, text = [], []
+    anims = {}                    # scene -> (its routine, its sequences)
     for n in sorted(scenes):
         sc = scenes[n]
         if sc["kind"] == "full":
@@ -310,6 +398,9 @@ def bank_files(bank, scenes, pages_font):
             img, bg, pals, which, notes = cs.fit(img)
             if notes:
                 print(f"  scene {n} ({sc['picture']}): {len(notes)} cells changed to fit")
+            acode, adata = anim_code(P, n, sc["picture"], pals)
+            if acode:
+                anims[n] = (acode, adata)
             zones = pic_rows(sc["picture"], img, bg, pals, which, GFX, bas)
             top = []
             for r, objs in enumerate(zones):
@@ -376,6 +467,16 @@ def bank_files(bank, scenes, pages_font):
         data.append(f"{P}{key} .byte " + ",".join(str(v) for v in table[key]))
     data.append(f"{P}pallo .byte " + ",".join(f"<{v}" for v in table["pal"]))
     data.append(f"{P}palhi .byte " + ",".join(f">{v}" for v in table["pal"]))
+    # palette animation: each scene's rate (0: none) and its routine's
+    # address - 1 (P_anim goes there with rts)
+    if anims:
+        data.append(f"{P}arate .byte " + ",".join(str(ANIMS[scenes[n]["picture"]]["rate"]) if n in anims else "0" for n in nums))
+        go = [f"{P}anim{n}-1" if n in anims else f"{P}anone-1" for n in nums]
+        data.append(f"{P}agolo .byte " + ",".join(f"<({g})" for g in go))
+        data.append(f"{P}agohi .byte " + ",".join(f">({g})" for g in go))
+        for n in nums:
+            if n in anims:
+                data += anims[n][0] + anims[n][1]
     # briefings' headers
     if any(s["kind"] == "briefing" for s in scenes.values()):
         hl = []
@@ -391,6 +492,7 @@ def bank_files(bank, scenes, pages_font):
     code = PLAYER + (HISCORES if bank == HS_BANK else "")
     code = code.replace("P_", P).replace("SONG_X", SONGS[bank]).replace("NSCENES", str(len(nums)))
     code = code.replace("HAS_BRIEF", "1" if any(s["kind"] == "briefing" for s in scenes.values()) else "0")
+    code = code.replace("HAS_ANIM", "1" if anims else "0")
     out = "\n".join(lines) + "\n"
     rest = "\n".join(["", code] + pal_lines + data + text) + "\n"
     return out, rest, bas
@@ -499,6 +601,13 @@ P_pals
 P_palnext
      cpx #32
      bcc P_pals
+     if HAS_ANIM
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr P_ago
+     endif
      ldx cs_idx
      lda P_dlllo,x
      sta DPPL
@@ -531,6 +640,9 @@ P_loop
      lda #0
      sta visibleover
      dec frameslost
+     if HAS_ANIM
+     jsr P_anim
+     endif
      lda cs_state
      bne P_wait
      jsr P_type
@@ -585,6 +697,33 @@ P_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if HAS_ANIM
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every P_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+P_anim
+     ldx cs_idx
+     lda P_arate,x
+     beq P_anone
+     inc cs_tick
+     cmp cs_tick
+     bne P_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne P_ago
+     dec cs_hold
+P_ago
+     ldx cs_idx
+     lda P_agohi,x
+     pha
+     lda P_agolo,x
+     pha
+P_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)

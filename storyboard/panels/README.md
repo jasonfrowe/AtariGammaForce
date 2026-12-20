@@ -43,6 +43,18 @@ Thinking of it like the NES helps: choose the 6 color groups first (a
 sky group, a metal group, a skin group...), then paint each cell from
 one group.
 
+## Animation
+
+A picture's colors can change as the scene plays: the launch lights
+counting down, the rails' chase, the prominences' flare, the cities
+lighting up. `ANIMS` in `tools/gen_cutscenes.py` lists, for each picture,
+colors and the sequences they run through. Every palette register that
+holds the color changes, so draw what moves in a color of its own, used
+nowhere else (the epilogue's two groups of cities are $2C and $1D, drawn
+lit; their sequences start them dark), or in a color whose every use
+should move together (act 3's $2E: the hot rim, the prominences' cores,
+the ship's rim light).
+
 ## Checking a picture
 
     .venv/bin/python tools/cutscene7800.py check storyboard/panels/act3.png --out /tmp/act3.png

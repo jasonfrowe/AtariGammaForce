@@ -57,6 +57,13 @@ cs11_pals
 cs11_palnext
      cpx #32
      bcc cs11_pals
+     if 1
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs11_ago
+     endif
      ldx cs_idx
      lda cs11_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs11_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 1
+     jsr cs11_anim
+     endif
      lda cs_state
      bne cs11_wait
      jsr cs11_type
@@ -143,6 +153,33 @@ cs11_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 1
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs11_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs11_anim
+     ldx cs_idx
+     lda cs11_arate,x
+     beq cs11_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs11_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs11_ago
+     dec cs_hold
+cs11_ago
+     ldx cs_idx
+     lda cs11_agohi,x
+     pha
+     lda cs11_agolo,x
+     pha
+cs11_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
@@ -493,6 +530,51 @@ cs11_dlllo .byte <cs11_dll1
 cs11_dllhi .byte >cs11_dll1
 cs11_pallo .byte <cs11_pal1
 cs11_palhi .byte >cs11_pal1
+cs11_arate .byte 4
+cs11_agolo .byte <(cs11_anim1-1)
+cs11_agohi .byte >(cs11_anim1-1)
+cs11_anim1
+     ldx cs_hold
+     cpx #68
+     bcc cs11_a1_0x
+     ldx #68
+cs11_a1_0x
+     lda cs11_a1_0,x
+     sta P0C1
+     lda cs_step
+     sec
+cs11_a1_1m
+     sbc #3
+     bcs cs11_a1_1m
+     adc #3
+     tax
+     lda cs11_a1_1,x
+     sta P3C3
+     lda cs_step
+     sec
+cs11_a1_2m
+     sbc #3
+     bcs cs11_a1_2m
+     adc #3
+     tax
+     lda cs11_a1_2,x
+     sta P3C2
+     lda cs_step
+     sec
+cs11_a1_3m
+     sbc #3
+     bcs cs11_a1_3m
+     adc #3
+     tax
+     lda cs11_a1_3,x
+     sta P3C1
+     rts
+cs11_a1_0 .byte $46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42
+ .byte $46,$46,$46,$42,$46,$46,$46,$42,$46,$46,$46,$42,$2A,$2A,$2A,$24,$2A,$2A,$2A,$24,$2A,$2A,$2A,$24,$2A,$2A,$2A,$24,$2A,$2A,$2A,$24
+ .byte $2A,$2A,$2A,$24,$CB
+cs11_a1_1 .byte $9E,$93,$98
+cs11_a1_2 .byte $98,$9E,$93
+cs11_a1_3 .byte $93,$98,$9E
 cs11_text1
   .byte 0,15,14,13,0,17,28,25,31,24,14,0,13,25,24,30,28,25,22,0,45,45,0,14
   .byte 28,37,0,30,18,25,28,24,15,64,17,11,23,23,11,43,2,38,0,30,18,15,0,12

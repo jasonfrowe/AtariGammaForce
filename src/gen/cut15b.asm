@@ -57,6 +57,13 @@ cs15_pals
 cs15_palnext
      cpx #32
      bcc cs15_pals
+     if 1
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs15_ago
+     endif
      ldx cs_idx
      lda cs15_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs15_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 1
+     jsr cs15_anim
+     endif
      lda cs_state
      bne cs15_wait
      jsr cs15_type
@@ -143,6 +153,33 @@ cs15_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 1
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs15_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs15_anim
+     ldx cs_idx
+     lda cs15_arate,x
+     beq cs15_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs15_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs15_ago
+     dec cs_hold
+cs15_ago
+     ldx cs_idx
+     lda cs15_agohi,x
+     pha
+     lda cs15_agolo,x
+     pha
+cs15_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
@@ -501,6 +538,38 @@ cs15_dlllo .byte <cs15_dll9
 cs15_dllhi .byte >cs15_dll9
 cs15_pallo .byte <cs15_pal9
 cs15_palhi .byte >cs15_pal9
+cs15_arate .byte 3
+cs15_agolo .byte <(cs15_anim9-1)
+cs15_agohi .byte >(cs15_anim9-1)
+cs15_anim9
+     lda cs_step
+     and #15
+     tax
+     lda cs15_a9_0,x
+     sta P2C1
+     sta P3C2
+     sta P5C3
+     lda cs_step
+     and #15
+     tax
+     lda cs15_a9_1,x
+     sta P2C3
+     lda cs_step
+     and #31
+     tax
+     lda cs15_a9_2,x
+     sta P0C1
+     sta P1C1
+     lda cs_step
+     and #31
+     tax
+     lda cs15_a9_3,x
+     sta P0C3
+     rts
+cs15_a9_0 .byte $2E,$2E,$2E,$2F,$3F,$2F,$2E,$2E,$2E,$2D,$2C,$2D,$2E,$2E,$2E,$2E
+cs15_a9_1 .byte $3A,$3A,$3B,$3C,$3D,$3C,$3B,$3A,$3A,$39,$38,$38,$39,$3A,$3A,$3A
+cs15_a9_2 .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$1F,$1E,$1D,$1E,$1F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+cs15_a9_3 .byte $9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9C,$9E,$0F,$9E,$9C,$9C,$9C
 cs15_text9
   .byte 0,15,14,13,0,17,28,25,31,24,14,0,13,25,24,30,28,25,22,0,45,45,0,14
   .byte 28,37,0,30,18,25,28,24,15,64,30,18,19,29,0,19,29,0,30,18,15,0,16,19

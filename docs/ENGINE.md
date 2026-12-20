@@ -202,6 +202,17 @@ bank holds only the hooks, `cutscene` (a bank switch and `jsr $8800`) and
 the song table's entries: the three act breaks hold the same song at the
 same address, so one entry serves them.
 
+A picture's colors can move (`ANIMS` in tools/gen_cutscenes.py): each
+channel names a color of the picture and a sequence, and every palette
+register holding that color (P0-P5: no NMI touches them) takes the
+sequence's colors in turn, from the player's loop just after vblank. A
+step every few frames (`cs_tick`); loops index by `cs_step` (wrapping:
+`and` for a power-of-2 length, else a subtraction loop, once a step),
+"once" channels by `cs_hold`, which holds at 255. The generator writes a
+routine for each animated scene (entered by rts through a table); a bank
+with none assembles none of it. The clock borrows the high score screen's
+bytes ($22EB-$22ED), idle while a scene plays.
+
 The jukebox (`tools/gen_jukebox.py`) has to switch in each track's bank
 to play it, so its screen is in no bank: bank 11 (its entry at $8803)
 builds a display list list, its lists and its text in RAM ($1900-$1FFF,

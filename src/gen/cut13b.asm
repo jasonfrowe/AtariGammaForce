@@ -57,6 +57,13 @@ cs13_pals
 cs13_palnext
      cpx #32
      bcc cs13_pals
+     if 1
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs13_ago
+     endif
      ldx cs_idx
      lda cs13_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs13_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 1
+     jsr cs13_anim
+     endif
      lda cs_state
      bne cs13_wait
      jsr cs13_type
@@ -143,6 +153,33 @@ cs13_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 1
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs13_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs13_anim
+     ldx cs_idx
+     lda cs13_arate,x
+     beq cs13_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs13_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs13_ago
+     dec cs_hold
+cs13_ago
+     ldx cs_idx
+     lda cs13_agohi,x
+     pha
+     lda cs13_agolo,x
+     pha
+cs13_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
@@ -497,6 +534,23 @@ cs13_dlllo .byte <cs13_dll6
 cs13_dllhi .byte >cs13_dll6
 cs13_pallo .byte <cs13_pal6
 cs13_palhi .byte >cs13_pal6
+cs13_arate .byte 3
+cs13_agolo .byte <(cs13_anim6-1)
+cs13_agohi .byte >(cs13_anim6-1)
+cs13_anim6
+     lda cs_step
+     and #7
+     tax
+     lda cs13_a6_0,x
+     sta P4C3
+     lda cs_step
+     and #15
+     tax
+     lda cs13_a6_1,x
+     sta P1C3
+     rts
+cs13_a6_0 .byte $9E,$9E,$9C,$9E,$9F,$9E,$9C,$9E
+cs13_a6_1 .byte $37,$37,$37,$37,$37,$37,$37,$37,$37,$37,$37,$37,$33,$33,$33,$33
 cs13_text6
   .byte 0,15,14,13,0,17,28,25,31,24,14,0,13,25,24,30,28,25,22,0,45,45,0,14
   .byte 28,37,0,30,18,25,28,24,15,64,12,25,25,29,30,15,28,0,29,15,26,11,28,11

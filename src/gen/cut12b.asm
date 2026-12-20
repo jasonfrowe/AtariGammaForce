@@ -57,6 +57,13 @@ cs12_pals
 cs12_palnext
      cpx #32
      bcc cs12_pals
+     if 0
+     lda #0                  ; the palette animation's clock, and its first step
+     sta cs_tick
+     sta cs_step
+     sta cs_hold
+     jsr cs12_ago
+     endif
      ldx cs_idx
      lda cs12_dlllo,x
      sta DPPL
@@ -89,6 +96,9 @@ cs12_loop
      lda #0
      sta visibleover
      dec frameslost
+     if 0
+     jsr cs12_anim
+     endif
      lda cs_state
      bne cs12_wait
      jsr cs12_type
@@ -143,6 +153,33 @@ cs12_exitkeep
      lda #<DLLMEM
      sta DPPL
      rts
+
+     if 0
+; The palette animation (in vblank: the picture's palettes P0-P5 are not
+; touched by the NMIs): a step every cs12_arate frames, then the scene's
+; routine (rts to its address - 1) sets the registers
+cs12_anim
+     ldx cs_idx
+     lda cs12_arate,x
+     beq cs12_anone
+     inc cs_tick
+     cmp cs_tick
+     bne cs12_anone
+     lda #0
+     sta cs_tick
+     inc cs_step             ; (loops: wraps)
+     inc cs_hold             ; (once: holds at 255)
+     bne cs12_ago
+     dec cs_hold
+cs12_ago
+     ldx cs_idx
+     lda cs12_agohi,x
+     pha
+     lda cs12_agolo,x
+     pha
+cs12_anone
+     rts
+     endif
 
 ; A new page: the rows clear, its portrait (a briefing's), typing from its
 ; text (pfp: its first byte, the portrait)
