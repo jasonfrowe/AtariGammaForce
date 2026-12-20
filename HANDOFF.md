@@ -22,8 +22,9 @@ Cutscene graphics pass:
 ## Backlog
 - [x] Title: the ship either side of the logo (src/title.bas).
 - [ ] Title: glints drifting down the sea (needs a new 2-4 px sprite in the shared sheet, bank 17's gfx).
-- [ ] Portraits: Maya's visor and eyes, Gamma's eye (art only, 32x48, 2 palettes). <- next
-- [ ] README: add the new cutscenes (screenshots or a GIF).
+- [x] Portraits: Maya, Thorne and Gamma redrawn after the concept art (Gamma's shows only in the manual:
+      it speaks in act 3, a full-picture scene).
+- [ ] README: add the new cutscenes (screenshots or a GIF). <- next
 - [ ] Jukebox: a picture for the stage each track belongs to (bank 11, ~1.2 KB free).
 - [ ] Briefings for stages 2-5 and 7: scene pictures (bank 12 has 166 bytes: needs a move to a roomier bank).
 - [ ] Portraits: blink / mouth flap while the text types (portrait DLs are in RAM at $1C00).
