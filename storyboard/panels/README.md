@@ -1,7 +1,7 @@
 # Cutscene panels: how to draw them for the 7800
 
-Five full pictures (the prologue, the three act breaks, the epilogue) and
-three portraits for the briefings. The PNGs here are placeholders drawn by
+Ten pictures (the prologue, the three act breaks, the epilogue, and the
+five briefings' sectors) and three portraits for the briefings. The PNGs here are placeholders drawn by
 `tools/story_placeholders.py`; draw over them and keep the file names.
 Only `<name>.png` is read: the `_preview.png` files are just enlarged
 previews (`.venv/bin/python tools/cutscene7800.py previews` remakes them all).
@@ -16,6 +16,11 @@ already here alone, unless given `--force`.)
 | `act2.png` | 160 x 96 | Into the Deep Field (before stage 8) |
 | `act3.png` | 160 x 96 | The Solar Corona (before stage 9) |
 | `epilogue.png` | 160 x 96 | A Quiet Sun (after GAMMA PRIME) |
+| `neon_spires.png` | 160 x 96 | Sector 2's briefing |
+| `iron_tide.png` | 160 x 96 | Sector 3's briefing |
+| `scorched_sands.png` | 160 x 96 | Sector 4's briefing |
+| `frozen_strait.png` | 160 x 96 | Sector 5's briefing |
+| `tranquility.png` | 160 x 96 | Sector 7's briefing |
 | `maya.png`, `thorne.png`, `gamma.png` | 32 x 48 | the briefings' speakers |
 
 ## The rules

@@ -5,10 +5,10 @@
   rem  the object loops (asm/objects.asm) and the music (asm/music.asm).
   rem ======================================================================
 
-  rem 272K SuperGame: bank 1 fixed at $4000 (the game), banks 2-16 switched
-  rem in at $8000 (one per stage: stages 1-7 in banks 2-8), the last bank
-  rem (17) fixed at $C000 (graphics).
-  set romsize 272k
+  rem 528K SuperGame: bank 1 fixed at $4000 (the game), banks 2-32 switched
+  rem in at $8000 (one per stage: stages 1-9 in banks 2-10; the cutscenes in
+  rem 11-21; 22-32 free), the last bank (33) fixed at $C000 (graphics).
+  set romsize 528k
   set zoneheight 16
   set screenheight 224
   displaymode 160A
@@ -2037,7 +2037,57 @@ end
   incbasic gen/cutgfx16.bas
 
   rem ======================================================================
-  rem  The last bank: graphics (MARIA reads them from here at any time)
+  rem  Bank 17: the briefing before stage 2 (tools/gen_cutscenes.py: as bank
+  rem  13, its picture at $A000; its song bank 12's, at the same address)
   rem ======================================================================
   bank 17
+  inline cut17.asm
+  inline musiccut17.asm
+  inline cut17b.asm
+  incbasic gen/cutgfx17.bas
+
+  rem ======================================================================
+  rem  Bank 18: the briefing before stage 3 (tools/gen_cutscenes.py: as bank
+  rem  13, its picture at $A000; its song bank 12's, at the same address)
+  rem ======================================================================
+  bank 18
+  inline cut18.asm
+  inline musiccut18.asm
+  inline cut18b.asm
+  incbasic gen/cutgfx18.bas
+
+  rem ======================================================================
+  rem  Bank 19: the briefing before stage 4 (tools/gen_cutscenes.py: as bank
+  rem  13, its picture at $A000; its song bank 12's, at the same address)
+  rem ======================================================================
+  bank 19
+  inline cut19.asm
+  inline musiccut19.asm
+  inline cut19b.asm
+  incbasic gen/cutgfx19.bas
+
+  rem ======================================================================
+  rem  Bank 20: the briefing before stage 5 (tools/gen_cutscenes.py: as bank
+  rem  13, its picture at $A000; its song bank 12's, at the same address)
+  rem ======================================================================
+  bank 20
+  inline cut20.asm
+  inline musiccut20.asm
+  inline cut20b.asm
+  incbasic gen/cutgfx20.bas
+
+  rem ======================================================================
+  rem  Bank 21: the briefing before stage 7 (tools/gen_cutscenes.py: as bank
+  rem  13, its picture at $A000; its song bank 12's, at the same address)
+  rem ======================================================================
+  bank 21
+  inline cut21.asm
+  inline musiccut21.asm
+  inline cut21b.asm
+  incbasic gen/cutgfx21.bas
+
+  rem ======================================================================
+  rem  The last bank: graphics (MARIA reads them from here at any time)
+  rem ======================================================================
+  bank 33
   incbasic gen/gfx.bas

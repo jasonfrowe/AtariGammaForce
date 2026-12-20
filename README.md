@@ -60,8 +60,8 @@ the speaker's portrait, over teletype text. The pictures' colors move
 
 | | |
 |---|---|
-| ![The prologue: the launch tube](docs/screenshots/cut_prologue.png) | ![A briefing: Maya](docs/screenshots/cut_briefing.png) |
-| The prologue: the launch tube under the sea | A briefing: Captain Maya Kestrel, before stage 2 |
+| ![The prologue: the launch tube](docs/screenshots/cut_prologue.png) | ![A briefing: the Neon Spires](docs/screenshots/cut_briefing.png) |
+| The prologue: the launch tube under the sea | A briefing: the Neon Spires, before stage 2 (then Dr. Thorne and Maya on the radio) |
 | ![Act 1: atmospheric breakout](docs/screenshots/cut_act1.png) | ![Act 2: into the deep field](docs/screenshots/cut_act2.png) |
 | Act 1: booster separation, Halo Station ahead | Act 2: the asteroid drift and the hive |
 | ![Act 3: the solar corona](docs/screenshots/cut_act3.png) | ![The epilogue: a quiet Sun](docs/screenshots/cut_epilogue.png) |
@@ -141,7 +141,7 @@ a7800 a7800 -cart build/gammaforce.a78
 | `tests/` | Play scripts (`tools/fps_test.sh` runs `stage1_fps.txt` for the frame rate) |
 | `docs/reference/` | Local copy of the 7800basic guide |
 | `storyboard/` | The story: narrative bible, storyboards, character sheets, the in-game script (`script.txt`), the cutscene pictures (`panels/`, with the rules for drawing them) |
-| `tools/gen_cutscenes.py` | The cutscenes (banks 11-16) from the script and the pictures |
+| `tools/gen_cutscenes.py` | The cutscenes (banks 11-21) from the script and the pictures |
 | `tools/gen_jukebox.py` | The jukebox's track list and screen |
 | `tools/cutscene7800.py` | Checks a cutscene picture against the 7800's rules and converts it |
 | `tools/generate_music.py`, `tools/musicgen/` | MegaGammaForce's OPL2 music generator (the story's tunes, `assets/music/`) |

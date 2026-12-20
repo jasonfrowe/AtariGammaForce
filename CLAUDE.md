@@ -17,7 +17,7 @@
 - `src/asm/` hand-written engine (scroll/plotter `engine.asm`, `music.asm`, `objects.asm`).
 - `src/gen/`, `src/gfx/` GENERATED but committed. Never hand-edit; regenerate and commit both source and output.
 - `assets/art7800.txt` sprites as text; `assets/mgf/` imported MegaGammaForce maps/waves/music.
-- `tools/` generators: `gen_assets.py` (sprites/tiles/stages), `gen_cutscenes.py` (cutscene banks 11–16),
+- `tools/` generators: `gen_assets.py` (sprites/tiles/stages), `gen_cutscenes.py` (cutscene banks 11–21),
   `cutscene7800.py` (check/convert cutscene pictures), `gen_jukebox.py`, `tiles7800.py`, `boss7800.py`, `logo7800.py`, `make_manual.py`.
 - `storyboard/` story bible, `script.txt` (in-game cutscene text), `panels/` (cutscene pictures + drawing rules in `panels/README.md`).
 - `docs/ENGINE.md` (how display/banks work), `docs/DESIGN.md`, `docs/manual/` (manual.html → PDFs via `make_manual.py`).
@@ -29,7 +29,9 @@
 → `.venv/bin/python tools/gen_cutscenes.py` → `src/gen/cut1[1-6]*.asm`, `cutgfx1*.bas`, `src/gfx/cut_*.png`
 → `tools/build.sh`. Check a picture first: `.venv/bin/python tools/cutscene7800.py check storyboard/panels/act3.png --out /tmp/x.png`;
 `cutscene7800.py previews` remakes the `_preview.png` files.
-Scene → bank: prologue 11, briefings 12, act1 13, act2 14, act3 15, epilogue 16.
+Scene → bank: prologue 11, act1 13, act2 14, act3 15, epilogue 16, briefings 17–21 (stages 2–5, 7);
+bank 12 is the high score table. A briefing's first page is its picture (`>> sector:` in the script).
+Banks ≥17: 7800basic (528K) misplaces their incgraphic block, so the generator writes their $A000/$B000 blocks itself.
 Palette animation: `ANIMS` in `gen_cutscenes.py` (a picture color → a sequence; every register holding it changes),
 so an animated element needs a color used nowhere else in that picture.
 
@@ -39,7 +41,8 @@ so an animated element needs a color used nowhere else in that picture.
   Palettes 6 and 7 are reserved (amber header, hazard stripe / white text).
 - A picture is one 4 KB 160A graphics block ($A000) per bank; text is 320A via NMI mode switch at the stripe.
 - MARIA DMA: keep objects per zone low (cutscene busiest zone today: 11). The main game is near its DMA/CPU limit.
-- ROM is tight in game banks (1, 8, 12 have <200 bytes). Cutscene banks 13–16 have ~2–3 KB free.
+- 528K SuperGame: banks 2–32 switch in at $8000, 33 is fixed at $C000; 22–32 are free.
+  ROM is tight in game banks (1 and 8 have <200 bytes). Cutscene banks 12–21 have ~2–3 KB free.
   Bank 2's reported 188 bytes is only after the title song; the title code's real room is the gap before
   `$B700` (`src/asm/titlepad.asm`): ~1.2 KB.
 - Commit style: one-line imperative subject naming the area ("Cutscenes: ...", "Act 3 picture: ..."), prose body explaining why.

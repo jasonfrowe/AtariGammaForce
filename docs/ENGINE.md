@@ -175,8 +175,10 @@ hole at $B000.
 | 8 | stage 7: header, map, MASS DRIVER's tables, graphics ($A000), the stage song and the boss tune's voice 0; the rest of the boss tune and MASS DRIVER's code (`src/boss7.bas`, $B000) |
 | 9 | stage 8: header, map (each row's solid columns after its objects), HIVE MOTHERSHIP's tables, the asteroids' code (`src/stage8.bas`), graphics ($A000), the stage song; the boss tune and HIVE MOTHERSHIP's code (`src/boss8.bas`, $B000) |
 | 10 | stage 9: header, map, the flares' tables, the ending's texts, the flares' code (`src/stage9.bas`), graphics ($A000), the boss tune (MegaGammaForce's Final) and the stage song's voice 0; the rest of the stage song and GAMMA PRIME's code (`src/boss9.bas`, $B000) |
-| 11-16 | the cutscenes (`tools/gen_cutscenes.py`): 11 the prologue, 12 the five briefings and the high score table (with hiscore.asm in its DMA hole), 13-15 the act breaks, 16 the epilogue. Each: the 40-column font ($8000), the entry ($8800), its song, its player, script and display lists; its pictures ($A000) |
-| 17 ($C000, fixed) | graphics: stage 1's tiles and the font, the logo and LEVIATHAN's bays (in the character block's spare room), the shared sprites |
+| 11-16 | the cutscenes (`tools/gen_cutscenes.py`): 11 the prologue (and the jukebox's screen), 12 the high score table (with hiscore.asm in its DMA hole; its screen a copy of stage 2's briefing, without its picture), 13-15 the act breaks, 16 the epilogue. Each: the 40-column font ($8000), the entry ($8800), its song, its player, script and display lists; its pictures ($A000) |
+| 17-21 | the briefings before stages 2, 3, 4, 5 and 7, a bank each: as 13-16, with the briefing song where bank 12 has it ($8806); their graphics laid out by the generator (below): the picture and stripe at $A000, the portraits at $B000 |
+| 22-32 | free |
+| 33 ($C000, fixed) | graphics: stage 1's tiles and the font, the logo and LEVIATHAN's bays (in the character block's spare room), the shared sprites |
 
 ## Cutscenes
 
@@ -197,7 +199,19 @@ cells sharing a palette each (tools/cutscene7800.py); the text, 36 columns
 in RAM ($1900, the engine's idle ring buffers), two 18-character indirect
 objects a row in 8-line zones, its font one byte a glyph line (8 pages,
 glyph line 7 - p in page p). A briefing's portrait zones' lists are in RAM
-($1C00): its portrait, and its header lines in the game's font. The fixed
+($1C00): its portrait, and its header lines in the game's font. A
+briefing's first page can be its picture (">> sector:" in the script): the
+scene starts on a full scene's screen, its picture's palettes, and the
+first portrait page switches to the briefing's display list list (in
+vblank) and a black background. A picture's six rows take 240 bytes of
+each page of the graphics block and the stripe 8, so a briefing's
+portraits (24 bytes a page each) don't fit beside it: in banks 17-21 they
+go in a second block at $B000 (the cutscenes' zones aren't holey, so
+MARIA reads it). 7800basic, at 528K, puts an incgraphic block of a bank
+past 16 at $8000, over its code, so for those banks the generator writes
+the blocks itself (the bytes as incgraphic's: an image's bottom line in
+the block's first page, the leftmost pixel in the high bits) and reports
+the room left before them. The fixed
 bank holds only the hooks, `cutscene` (a bank switch and `jsr $8800`) and
 the song table's entries: the three act breaks hold the same song at the
 same address, so one entry serves them.

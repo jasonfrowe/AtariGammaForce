@@ -21,13 +21,14 @@ Cutscene graphics pass:
 
 ## Backlog
 - [x] Title: the ship either side of the logo (src/title.bas).
-- [ ] Title: glints drifting down the sea (needs a new 2-4 px sprite in the shared sheet, bank 17's gfx).
+- [ ] Title: glints drifting down the sea (needs a new 2-4 px sprite in the shared sheet, bank 33's gfx).
 - [x] Portraits: Maya, Thorne and Gamma redrawn after the concept art (Gamma's shows only in the manual:
       it speaks in act 3, a full-picture scene).
 - [x] README: the story's screenshots; the title shot and the GIF retaken (make_gif.py: NOCUT for the stages).
 - [x] Jukebox: the ship and enemies (fixed-bank sprites) dance to the meters.
 - [ ] Jukebox, maybe: story art for the story tracks (their own banks hold it; needs a 96-line layout).
-- [ ] Briefings for stages 2-5 and 7: scene pictures (bank 12 has 166 bytes: needs a move to a roomier bank).
+- [x] Briefings for stages 2-5 and 7: a sector picture page first; the cart grew to 528K (banks 17-21).
+- [ ] Check the web player (js7800_astrocart) runs the 528K cart once Pages deploys (its code reads any SuperGame size).
 - [ ] Portraits: blink / mouth flap while the text types (portrait DLs are in RAM at $1C00).
 - [ ] Cutscenes: per-zone background gradients (more NMIs; risky, see d7fcb2a).
 - [ ] Pre-existing: the last overscan line (243) is half-painted the picture's background in every cutscene.

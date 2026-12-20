@@ -206,6 +206,17 @@ cs13_np2
      ldx cs_idx
      lda cs13_kind,x
      beq cs13_npdone
+     lda cs_por
+     bmi cs13_npdone            ; (a picture page: the screen the scene began with)
+     jsr waitforvblankstart  ; a portrait page: its screen, a black background
+     lda cs13_dllblo,x
+     sta DPPL
+     lda cs13_dllbhi,x
+     sta DPPH
+     lda #0
+     sta cs_bg
+     sta bgwant
+     sta BACKGRND
      jsr cs13_portrait
      endif
 cs13_npdone

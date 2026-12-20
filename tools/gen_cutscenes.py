@@ -10,7 +10,8 @@ list (in its bank's ROM), and the game's is put back after. Two kinds:
   full      a 160 x 96 picture (tools/cutscene7800.py), the hazard stripe,
             13 rows of 40-column text
   briefing  the speaker's portrait (32 x 48) and two header lines, the
-            stripe, 16 rows of text
+            stripe, 16 rows of text; its first page may be a picture
+            page (">> sector:"), shown as a full scene's
 
 The picture, portraits and stripe are 160A (the portraits' and the
 picture's palettes come from the pictures; the stripe is palette 7). The
@@ -44,11 +45,21 @@ SCRIPT = ROOT / "storyboard" / "script.txt"
 PANELS = ROOT / "storyboard" / "panels"
 GEN, GFX = ga.GEN, ga.GFX
 
-# where each scene lives (scene n plays before stage n; 10 after the last)
-BANKS = {1: 11, 2: 12, 3: 12, 4: 12, 5: 12, 7: 12, 6: 13, 8: 14, 9: 15, 10: 16}
+# where each scene lives (scene n plays before stage n; 10 after the last).
+# The briefings have a bank each (their pictures fill its graphics block);
+# bank 12 keeps a copy of scene 2's, without its picture, as the high score
+# table's screen (HS_SCENE), not played as a scene.
+BANKS = {1: 11, 2: 17, 3: 18, 4: 19, 5: 20, 7: 21, 6: 13, 8: 14, 9: 15, 10: 16}
 SONGS = {11: "SONG_PROLOGUE", 12: "SONG_BRIEFING", 13: "SONG_ACTBREAK", 14: "SONG_ACTBREAK",
-         15: "SONG_ACTBREAK", 16: "SONG_EPILOGUE"}
+         15: "SONG_ACTBREAK", 16: "SONG_EPILOGUE",
+         17: "SONG_BRIEFING", 18: "SONG_BRIEFING", 19: "SONG_BRIEFING", 20: "SONG_BRIEFING",
+         21: "SONG_BRIEFING"}
+HS_SCENE = 2
+# A song shared by banks plays from the same address in each (gen_music.sh
+# copies it): after the font, the entry and bank 11's or 12's second jmp.
+SONG_AT = 0x8806
 PORTRAITS = ["thorne", "maya", "gamma"]
+PICPAGE = 0x80                         # a page's "portrait": the briefing's picture
 
 FONT320 = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.,!?'\"-:/()%"
 EXTRA320 = {
@@ -224,12 +235,16 @@ def parse():
             if kind == "full":
                 cur["picture"] = rest
             else:
-                cur["headers"] = [h.strip() for h in rest.split("|")]
+                parts = [h.strip() for h in rest.split("|")]
+                cur["headers"] = parts[:2]
+                if len(parts) > 2:
+                    cur["picture"] = parts[2]
             page = None
             continue
         m = re.match(r">> (\w+): (.*)", line)
         if m:
-            page = [PORTRAITS.index(m.group(1)), [m.group(2).strip()], []]
+            who = m.group(1)
+            page = [PICPAGE if who == "sector" else PORTRAITS.index(who), [m.group(2).strip()], []]
             cur["pages"].append(page)
             continue
         if page is None:
@@ -254,7 +269,8 @@ def parse():
                     par = []
             while lines and not lines[-1]:
                 lines.pop()
-            cap = ROWS[sc["kind"]]
+            cap = ROWS["full" if portrait == PICPAGE else sc["kind"]]
+            assert portrait != PICPAGE or (not pages and "picture" in sc), f"scene {n}: a sector page first, with a picture"
             assert len(lines) <= cap, f"scene {n}: a page of {len(lines)} lines (room for {cap})"
             for l in lines:
                 assert len(l) <= COLS, (n, l)
@@ -264,15 +280,15 @@ def parse():
     return out
 
 
-def pic_rows(name, img, bg, pals, which, gfx, bas):
-    """A picture's 16-line rows as PNGs for the graphics block (each cell's
-    slot, its palette chosen by its object), and its zones' objects."""
+def pic_rows(name, img, bg, pals, which, add):
+    """A picture's 16-line rows for the graphics block (each cell's slot,
+    its palette chosen by its object: add(label, slots)), and its zones'
+    objects."""
     sl = cs.slots(img, bg, pals, which)
     zones = []
     for r in range(img.shape[0] // 16):
         label = f"cut_{name}{r}"
-        ga.save_160a(GFX / f"{label}.png", sl[r * 16:(r + 1) * 16], [0x0F, 0x0F, 0x0F])
-        bas.append(f"  incgraphic gfx/{label}.png 160A 0 1 2 3")
+        add(label, sl[r * 16:(r + 1) * 16])
         objs = []
         for start, w, pal, x in cs.objects(which[r:r + 1])[0]:
             while w > 0:                              # (an object is at most 31 bytes)
@@ -281,6 +297,44 @@ def pic_rows(name, img, bg, pals, which, gfx, bas):
                 start, w, x = start + k, w - k, x + k * 4
         zones.append(objs)
     return zones
+
+
+# Banks past 16: 7800basic (528K) puts their incgraphic block at $8000,
+# over the bank's code, so the generator lays out their graphics itself:
+# the picture and stripe at $A000, the portraits at $B000 (a picture's
+# 240 bytes a line and the stripe's 8 leave no room for them). The
+# cutscenes' zones aren't holey: MARIA reads $B000 as it does $A000.
+OWN_GFX = 17                           # banks from here: their own blocks
+GFX_BLOCKS = (0xA000, 0xB000)
+
+
+def own_blocks(bank, blocks):
+    """Graphics blocks as asm (160A, as incgraphic: a 16-line image's
+    bottom line in the block's first page, the leftmost pixel in the
+    high bits), after the bank's code; its images' labels as equates."""
+    out = [f"  if . > ${GFX_BLOCKS[0]:04X}",
+           f'    echo "ERROR: cutscene bank {bank}: its code runs into its graphics at ${GFX_BLOCKS[0]:04X}"',
+           "    err", "  endif",
+           f'  echo "   ",[${GFX_BLOCKS[0]:04X} - .]d,"bytes of ROM space left in the main area of bank {bank} (its code, before its graphics)."',
+           f"  ds ${GFX_BLOCKS[0]:04X} - ., 0"]
+    for base in GFX_BLOCKS:
+        imgs, off = [], 0
+        for label, sl in blocks[base]:
+            out.append(f"{label} = ${base + off:04X}")
+            imgs.append(sl)
+            off += sl.shape[1] // 4
+        assert off <= 256, (bank, hex(base), off)
+        for page in range(16):
+            row = []
+            for sl in imgs:
+                line = sl[15 - page]
+                row += [(int(line[i]) << 6) | (int(line[i + 1]) << 4) | (int(line[i + 2]) << 2) | int(line[i + 3])
+                        for i in range(0, len(line), 4)]
+            for k in range(0, len(row), 32):
+                out.append("  .byte " + ",".join(str(v) for v in row[k:k + 32]))
+            if off < 256 and (base != GFX_BLOCKS[-1] or page < 15):
+                out.append(f"  ds {256 - off},0")
+    return out
 
 
 def asm_obj4(label, off, w, pal, x):
@@ -330,13 +384,26 @@ def bank_files(bank, scenes, pages_font):
         lines += ["; the high score table's: A = 0 to show it, 1 to put a new score in", f"  jmp {P}hs"]
     if bank == JB_BANK:
         lines += ["; the jukebox's screen into RAM (tools/gen_jukebox.py)", "  jmp jb_setup"]
+    if SONGS[bank] == "SONG_BRIEFING" and bank != HS_BANK:
+        lines += ["; (the song: where bank 12 has it)", "  ds 3,0"]
+    if SONGS[bank] == "SONG_BRIEFING":
+        lines += [f"  if . != ${SONG_AT:04X}", f'    echo "ERROR: cutscene bank {bank}: its song is not at ${SONG_AT:04X}"',
+                  "    err", "  endif"]
     bas = ["  rem Generated by tools/gen_cutscenes.py. Do not edit."]
+    blocks = {b: [] for b in GFX_BLOCKS}
+
+    def add(label, sl, block=GFX_BLOCKS[0], colors=(0x0F, 0x0F, 0x0F)):
+        """An image into the bank's graphics: incgraphic, or its own blocks."""
+        if bank >= OWN_GFX:
+            blocks[block].append((label, sl))
+        else:
+            ga.save_160a(GFX / f"{label}.png", sl, list(colors))
+            bas.append(f"  incgraphic gfx/{label}.png 160A 0 1 2 3")
     data = []                     # the player's data, after the song
     # the stripe: rows 10-15 of a 16-line strip, red, orange, yellow
     st = np.zeros((16, 32), dtype=np.uint8)
     st[10:12], st[12:14], st[14:16] = 1, 2, 3
-    ga.save_160a(GFX / f"cut_stripe{bank}.png", st, [ga.nearest(c) for c in STRIPE])
-    bas.append(f"  incgraphic gfx/cut_stripe{bank}.png 160A 0 1 2 3")
+    add(f"cut_stripe{bank}", st, colors=[ga.nearest(c) for c in STRIPE])
     data.append(f"{P}dlstripe")
     for k in range(5):
         data.append(asm_obj4(f"cut_stripe{bank}", 0, 8, 7, k * 32))
@@ -388,12 +455,13 @@ def bank_files(bank, scenes, pages_font):
         return out
 
     # scenes
-    table = {"kind": [], "pagelo": [], "pagehi": [], "dlllo": [], "dllhi": [], "pal": [], "h0": [], "h1": []}
+    table = {"kind": [], "pagelo": [], "pagehi": [], "dlllo": [], "dllhi": [], "pal": [], "h0": [], "h1": [],
+             "dllb": []}
     pal_lines, text = [], []
     anims = {}                    # scene -> (its routine, its sequences)
     for n in sorted(scenes):
         sc = scenes[n]
-        if sc["kind"] == "full":
+        if "picture" in sc:
             img = cs.load(PANELS / f"{sc['picture']}.png")
             img, bg, pals, which, notes = cs.fit(img)
             if notes:
@@ -401,7 +469,7 @@ def bank_files(bank, scenes, pages_font):
             acode, adata = anim_code(P, n, sc["picture"], pals)
             if acode:
                 anims[n] = (acode, adata)
-            zones = pic_rows(sc["picture"], img, bg, pals, which, GFX, bas)
+            zones = pic_rows(sc["picture"], img, bg, pals, which, add)
             top = []
             for r, objs in enumerate(zones):
                 data.append(f"{P}dlpic{n}_{r}")
@@ -411,9 +479,14 @@ def bank_files(bank, scenes, pages_font):
             data += dll(f"dll{n}", "full", top)
             cols = [bg] + [c for p in pals for c in p] + [0] * 3 * (6 - len(pals))
         else:
-            top = [f"${CUTPDL + z * 32:04X}" for z in range(3)]
-            data += dll(f"dll{n}", "briefing", top)
             cols = [0] + [0] * 18
+        if sc["kind"] == "briefing":
+            # its portrait pages' screen (a picture's scene starts on the
+            # picture's, P_newpage switches)
+            top = [f"${CUTPDL + z * 32:04X}" for z in range(3)]
+            data += dll(f"dllb{n}", "briefing", top)
+            if "picture" not in sc:
+                data.append(f"{P}dll{n} = {P}dllb{n}")
             for k, h in enumerate(sc["headers"]):
                 assert len(h) <= 14, f"scene {n}: header {h!r} is {len(h)} long (14 fit beside the portrait)"
                 data.append(f"{P}head{n}_{k} .byte " + ",".join(str(ga.char_index(ch)) for ch in h))
@@ -433,6 +506,7 @@ def bank_files(bank, scenes, pages_font):
                 tb.append("  .byte " + ",".join(str(v) for v in b[k:k + 24]))
         text += tb
         table["kind"].append(1 if sc["kind"] == "briefing" else 0)
+        table["dllb"].append(f"{P}dllb{n}" if sc["kind"] == "briefing" else f"{P}dll{n}")
         for key, lab in (("page", f"text{n}"), ("dll", f"dll{n}"), ("pal", f"pal{n}")):
             if key == "pal":
                 table["pal"].append(f"{P}pal{n}")
@@ -441,6 +515,8 @@ def bank_files(bank, scenes, pages_font):
                 table[key + "hi"].append(f">{P}{lab}")
     # the portraits (briefings): 3 zones of 8 bytes each, palettes 0 and 1
     if any(s["kind"] == "briefing" for s in scenes.values()):
+        # (bank 12's labels are cut_<name><row>; the others' carry their bank)
+        pre = "cut_" if bank == HS_BANK else f"cut{bank}_"
         for i, name in enumerate(PORTRAITS):
             img = cs.load(PANELS / f"{name}.png", cs.PORTRAIT)
             img, bg, pals, which, notes = cs.fit(img, bg=0, npal=cs.PORTRAIT_NPAL)
@@ -448,14 +524,12 @@ def bank_files(bank, scenes, pages_font):
             while len(pals) < 2:
                 pals.append([0, 0, 0])
             for r in range(3):
-                label = f"cut_{name}{r}"
-                ga.save_160a(GFX / f"{label}.png", sl[r * 16:(r + 1) * 16], [0x0F, 0x0F, 0x0F])
-                bas.append(f"  incgraphic gfx/{label}.png 160A 0 1 2 3")
+                add(f"{pre}{name}{r}", sl[r * 16:(r + 1) * 16], block=GFX_BLOCKS[1])
             # each zone's portrait: an object a cell (2 bytes), in its palette
             data.append(f"{P}por{i}pal .byte " + ",".join(f"${c:02X}" for p in pals[:2] for c in p))
             for r in range(3):
                 data.append(f"{P}por{i}z{r} .byte " + ",".join(
-                    f"<(cut_{name}{r}+{2 * c}),{(int(which[r, c]) << 5) | ((-2) & 31)},>(cut_{name}{r}+{2 * c}),{8 + 8 * c}"
+                    f"<({pre}{name}{r}+{2 * c}),{(int(which[r, c]) << 5) | ((-2) & 31)},>({pre}{name}{r}+{2 * c}),{8 + 8 * c}"
                     for c in range(4)))
         data.append(f"{P}porlo .byte " + ",".join(f"<{P}por{i}z0" for i in range(3)))
         data.append(f"{P}porhi .byte " + ",".join(f">{P}por{i}z0" for i in range(3)))
@@ -477,8 +551,10 @@ def bank_files(bank, scenes, pages_font):
         for n in nums:
             if n in anims:
                 data += anims[n][0] + anims[n][1]
-    # briefings' headers
+    # briefings' headers, their portrait pages' screens
     if any(s["kind"] == "briefing" for s in scenes.values()):
+        data.append(f"{P}dllblo .byte " + ",".join(f"<{v}" for v in table["dllb"]))
+        data.append(f"{P}dllbhi .byte " + ",".join(f">{v}" for v in table["dllb"]))
         hl = []
         for n in nums:
             if scenes[n]["kind"] == "briefing":
@@ -494,7 +570,8 @@ def bank_files(bank, scenes, pages_font):
     code = code.replace("HAS_BRIEF", "1" if any(s["kind"] == "briefing" for s in scenes.values()) else "0")
     code = code.replace("HAS_ANIM", "1" if anims else "0")
     out = "\n".join(lines) + "\n"
-    rest = "\n".join(["", code] + pal_lines + data + text) + "\n"
+    gfx = own_blocks(bank, blocks) if bank >= OWN_GFX else []
+    rest = "\n".join(["", code] + pal_lines + data + text + gfx) + "\n"
     return out, rest, bas
 
 
@@ -750,6 +827,17 @@ P_np2
      ldx cs_idx
      lda P_kind,x
      beq P_npdone
+     lda cs_por
+     bmi P_npdone            ; (a picture page: the screen the scene began with)
+     jsr waitforvblankstart  ; a portrait page: its screen, a black background
+     lda P_dllblo,x
+     sta DPPL
+     lda P_dllbhi,x
+     sta DPPH
+     lda #0
+     sta cs_bg
+     sta bgwant
+     sta BACKGRND
      jsr P_portrait
      endif
 P_npdone
@@ -1459,8 +1547,13 @@ P_hsmoved
 def main():
     scenes = parse()
     font = font_pages()
-    for bank in sorted(set(BANKS.values())):
+    for bank in sorted(set(BANKS.values()) | {HS_BANK}):
         mine = {n: s for n, s in scenes.items() if BANKS[n] == bank}
+        if bank == HS_BANK:
+            sc = dict(scenes[HS_SCENE])
+            sc.pop("picture", None)
+            sc["pages"] = [pg for pg in sc["pages"] if pg[0] != PICPAGE]
+            mine = {HS_SCENE: sc}
         head, rest, bas = bank_files(bank, mine, font)
         (GEN / f"cut{bank}.asm").write_text(head)
         (GEN / f"cut{bank}b.asm").write_text(rest)

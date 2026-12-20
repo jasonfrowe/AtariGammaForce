@@ -52,3 +52,8 @@ sed "s/mus_title_/mus_title12_/g" "$G/musictitle.asm" > "$G/musictitle12.asm"
 for b in 14 15; do
     sed "s/mus_actbreak_/mus_actbreak${b}_/g" "$G/musiccut13.asm" > "$G/musiccut$b.asm"
 done
+# The briefings' banks (17-21) likewise hold bank 12's briefing song, at
+# its address there ($8806).
+for b in 17 18 19 20 21; do
+    sed "s/mus_briefing_/mus_briefing${b}_/g" "$G/musiccut12.asm" > "$G/musiccut$b.asm"
+done

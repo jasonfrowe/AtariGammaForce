@@ -3,7 +3,7 @@
 ; ---- the player ----
 cs12_main
      ; which of this bank's scenes
-     ldx #5-1
+     ldx #1-1
 cs12_find
      cmp cs12_scenes,x
      beq cs12_found
@@ -206,6 +206,17 @@ cs12_np2
      ldx cs_idx
      lda cs12_kind,x
      beq cs12_npdone
+     lda cs_por
+     bmi cs12_npdone            ; (a picture page: the screen the scene began with)
+     jsr waitforvblankstart  ; a portrait page: its screen, a black background
+     lda cs12_dllblo,x
+     sta DPPL
+     lda cs12_dllbhi,x
+     sta DPPH
+     lda #0
+     sta cs_bg
+     sta bgwant
+     sta BACKGRND
      jsr cs12_portrait
      endif
 cs12_npdone
@@ -909,10 +920,6 @@ cs12_hsmoved
      rts
 
 cs12_pal2 .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
-cs12_pal3 .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
-cs12_pal4 .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
-cs12_pal5 .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
-cs12_pal7 .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
 cs12_dlstripe
   .byte <(cut_stripe12+0),248,>(cut_stripe12+0),0
   .byte <(cut_stripe12+0),248,>(cut_stripe12+0),32
@@ -987,7 +994,7 @@ cs12_dlrow15
   .byte 0,0
 cs12_rowlo .byte <$1900,<$1924,<$1948,<$196C,<$1990,<$19B4,<$19D8,<$19FC,<$1A20,<$1A44,<$1A68,<$1A8C,<$1AB0,<$1AD4,<$1AF8,<$1B1C
 cs12_rowhi .byte >$1900,>$1924,>$1948,>$196C,>$1990,>$19B4,>$19D8,>$19FC,>$1A20,>$1A44,>$1A68,>$1A8C,>$1AB0,>$1AD4,>$1AF8,>$1B1C
-cs12_dll2
+cs12_dllb2
   .byte $46,>cs12_dlnone,<cs12_dlnone
   .byte $40,>cs12_dlnone,<cs12_dlnone
   .byte $40,>cs12_dlnone,<cs12_dlnone
@@ -1021,162 +1028,11 @@ cs12_dll2
   .byte $4F,>cs12_dlnone,<cs12_dlnone
   .byte $4F,>cs12_dlnone,<cs12_dlnone
   .byte $4F,>cs12_dlnone,<cs12_dlnone
+cs12_dll2 = cs12_dllb2
 cs12_head2_0 .byte 58,30,26,60,50,56,20,4
 cs12_headlen2_0 = 8
 cs12_head2_1 .byte 48,30,50,48,20,58,52,38,56,30,58
 cs12_headlen2_1 = 11
-cs12_dll3
-  .byte $46,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlnone,<cs12_dlnone
-  .byte $0F,>$1C00,<$1C00
-  .byte $0F,>$1C20,<$1C20
-  .byte $0F,>$1C40,<$1C40
-  .byte $03,>cs12_dlnone,<cs12_dlnone
-  .byte $05,>cs12_dlstripe,<cs12_dlstripe
-  .byte $81,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlrow0,<cs12_dlrow0
-  .byte $07,>cs12_dlrow1,<cs12_dlrow1
-  .byte $07,>cs12_dlrow2,<cs12_dlrow2
-  .byte $07,>cs12_dlrow3,<cs12_dlrow3
-  .byte $07,>cs12_dlrow4,<cs12_dlrow4
-  .byte $07,>cs12_dlrow5,<cs12_dlrow5
-  .byte $07,>cs12_dlrow6,<cs12_dlrow6
-  .byte $07,>cs12_dlrow7,<cs12_dlrow7
-  .byte $07,>cs12_dlrow8,<cs12_dlrow8
-  .byte $07,>cs12_dlrow9,<cs12_dlrow9
-  .byte $07,>cs12_dlrow10,<cs12_dlrow10
-  .byte $07,>cs12_dlrow11,<cs12_dlrow11
-  .byte $07,>cs12_dlrow12,<cs12_dlrow12
-  .byte $07,>cs12_dlrow13,<cs12_dlrow13
-  .byte $07,>cs12_dlrow14,<cs12_dlrow14
-  .byte $07,>cs12_dlrow15,<cs12_dlrow15
-  .byte $0F,>cs12_dlnone,<cs12_dlnone
-  .byte $0B,>cs12_dlnone,<cs12_dlnone
-  .byte $C7,>cs12_dlnone,<cs12_dlnone
-  .byte $CB,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-cs12_head3_0 .byte 58,30,26,60,50,56,20,6
-cs12_headlen3_0 = 8
-cs12_head3_1 .byte 38,56,50,48,20,60,38,28,30
-cs12_headlen3_1 = 9
-cs12_dll4
-  .byte $46,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlnone,<cs12_dlnone
-  .byte $0F,>$1C00,<$1C00
-  .byte $0F,>$1C20,<$1C20
-  .byte $0F,>$1C40,<$1C40
-  .byte $03,>cs12_dlnone,<cs12_dlnone
-  .byte $05,>cs12_dlstripe,<cs12_dlstripe
-  .byte $81,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlrow0,<cs12_dlrow0
-  .byte $07,>cs12_dlrow1,<cs12_dlrow1
-  .byte $07,>cs12_dlrow2,<cs12_dlrow2
-  .byte $07,>cs12_dlrow3,<cs12_dlrow3
-  .byte $07,>cs12_dlrow4,<cs12_dlrow4
-  .byte $07,>cs12_dlrow5,<cs12_dlrow5
-  .byte $07,>cs12_dlrow6,<cs12_dlrow6
-  .byte $07,>cs12_dlrow7,<cs12_dlrow7
-  .byte $07,>cs12_dlrow8,<cs12_dlrow8
-  .byte $07,>cs12_dlrow9,<cs12_dlrow9
-  .byte $07,>cs12_dlrow10,<cs12_dlrow10
-  .byte $07,>cs12_dlrow11,<cs12_dlrow11
-  .byte $07,>cs12_dlrow12,<cs12_dlrow12
-  .byte $07,>cs12_dlrow13,<cs12_dlrow13
-  .byte $07,>cs12_dlrow14,<cs12_dlrow14
-  .byte $07,>cs12_dlrow15,<cs12_dlrow15
-  .byte $0F,>cs12_dlnone,<cs12_dlnone
-  .byte $0B,>cs12_dlnone,<cs12_dlnone
-  .byte $C7,>cs12_dlnone,<cs12_dlnone
-  .byte $CB,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-cs12_head4_0 .byte 58,30,26,60,50,56,20,8
-cs12_headlen4_0 = 8
-cs12_head4_1 .byte 58,26,50,56,26,36,30,28,20,58,22,48,28,58
-cs12_headlen4_1 = 14
-cs12_dll5
-  .byte $46,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlnone,<cs12_dlnone
-  .byte $0F,>$1C00,<$1C00
-  .byte $0F,>$1C20,<$1C20
-  .byte $0F,>$1C40,<$1C40
-  .byte $03,>cs12_dlnone,<cs12_dlnone
-  .byte $05,>cs12_dlstripe,<cs12_dlstripe
-  .byte $81,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlrow0,<cs12_dlrow0
-  .byte $07,>cs12_dlrow1,<cs12_dlrow1
-  .byte $07,>cs12_dlrow2,<cs12_dlrow2
-  .byte $07,>cs12_dlrow3,<cs12_dlrow3
-  .byte $07,>cs12_dlrow4,<cs12_dlrow4
-  .byte $07,>cs12_dlrow5,<cs12_dlrow5
-  .byte $07,>cs12_dlrow6,<cs12_dlrow6
-  .byte $07,>cs12_dlrow7,<cs12_dlrow7
-  .byte $07,>cs12_dlrow8,<cs12_dlrow8
-  .byte $07,>cs12_dlrow9,<cs12_dlrow9
-  .byte $07,>cs12_dlrow10,<cs12_dlrow10
-  .byte $07,>cs12_dlrow11,<cs12_dlrow11
-  .byte $07,>cs12_dlrow12,<cs12_dlrow12
-  .byte $07,>cs12_dlrow13,<cs12_dlrow13
-  .byte $07,>cs12_dlrow14,<cs12_dlrow14
-  .byte $07,>cs12_dlrow15,<cs12_dlrow15
-  .byte $0F,>cs12_dlnone,<cs12_dlnone
-  .byte $0B,>cs12_dlnone,<cs12_dlnone
-  .byte $C7,>cs12_dlnone,<cs12_dlnone
-  .byte $CB,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-cs12_head5_0 .byte 58,30,26,60,50,56,20,10
-cs12_headlen5_0 = 8
-cs12_head5_1 .byte 32,56,50,72,30,48,20,58,60,56,22,38,60
-cs12_headlen5_1 = 13
-cs12_dll7
-  .byte $46,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $40,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlnone,<cs12_dlnone
-  .byte $0F,>$1C00,<$1C00
-  .byte $0F,>$1C20,<$1C20
-  .byte $0F,>$1C40,<$1C40
-  .byte $03,>cs12_dlnone,<cs12_dlnone
-  .byte $05,>cs12_dlstripe,<cs12_dlstripe
-  .byte $81,>cs12_dlnone,<cs12_dlnone
-  .byte $07,>cs12_dlrow0,<cs12_dlrow0
-  .byte $07,>cs12_dlrow1,<cs12_dlrow1
-  .byte $07,>cs12_dlrow2,<cs12_dlrow2
-  .byte $07,>cs12_dlrow3,<cs12_dlrow3
-  .byte $07,>cs12_dlrow4,<cs12_dlrow4
-  .byte $07,>cs12_dlrow5,<cs12_dlrow5
-  .byte $07,>cs12_dlrow6,<cs12_dlrow6
-  .byte $07,>cs12_dlrow7,<cs12_dlrow7
-  .byte $07,>cs12_dlrow8,<cs12_dlrow8
-  .byte $07,>cs12_dlrow9,<cs12_dlrow9
-  .byte $07,>cs12_dlrow10,<cs12_dlrow10
-  .byte $07,>cs12_dlrow11,<cs12_dlrow11
-  .byte $07,>cs12_dlrow12,<cs12_dlrow12
-  .byte $07,>cs12_dlrow13,<cs12_dlrow13
-  .byte $07,>cs12_dlrow14,<cs12_dlrow14
-  .byte $07,>cs12_dlrow15,<cs12_dlrow15
-  .byte $0F,>cs12_dlnone,<cs12_dlnone
-  .byte $0B,>cs12_dlnone,<cs12_dlnone
-  .byte $C7,>cs12_dlnone,<cs12_dlnone
-  .byte $CB,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-  .byte $4F,>cs12_dlnone,<cs12_dlnone
-cs12_head7_0 .byte 58,30,26,60,50,56,20,14
-cs12_headlen7_0 = 8
-cs12_head7_1 .byte 60,56,22,48,54,62,38,44,38,60,70
-cs12_headlen7_1 = 11
 cs12_por0pal .byte $02,$3C,$92,$02,$92,$96
 cs12_por0z0 .byte <(cut_thorne0+0),30,>(cut_thorne0+0),8,<(cut_thorne0+2),30,>(cut_thorne0+2),16,<(cut_thorne0+4),30,>(cut_thorne0+4),24,<(cut_thorne0+6),30,>(cut_thorne0+6),32
 cs12_por0z1 .byte <(cut_thorne1+0),30,>(cut_thorne1+0),8,<(cut_thorne1+2),30,>(cut_thorne1+2),16,<(cut_thorne1+4),30,>(cut_thorne1+4),24,<(cut_thorne1+6),30,>(cut_thorne1+6),32
@@ -1193,20 +1049,22 @@ cs12_porlo .byte <cs12_por0z0,<cs12_por1z0,<cs12_por2z0
 cs12_porhi .byte >cs12_por0z0,>cs12_por1z0,>cs12_por2z0
 cs12_porpal_lo .byte <cs12_por0pal,<cs12_por1pal,<cs12_por2pal
 cs12_porpal_hi .byte >cs12_por0pal,>cs12_por1pal,>cs12_por2pal
-cs12_scenes .byte 2,3,4,5,7
-cs12_kind .byte 1,1,1,1,1
-cs12_pagelo .byte <cs12_text2,<cs12_text3,<cs12_text4,<cs12_text5,<cs12_text7
-cs12_pagehi .byte >cs12_text2,>cs12_text3,>cs12_text4,>cs12_text5,>cs12_text7
-cs12_dlllo .byte <cs12_dll2,<cs12_dll3,<cs12_dll4,<cs12_dll5,<cs12_dll7
-cs12_dllhi .byte >cs12_dll2,>cs12_dll3,>cs12_dll4,>cs12_dll5,>cs12_dll7
-cs12_pallo .byte <cs12_pal2,<cs12_pal3,<cs12_pal4,<cs12_pal5,<cs12_pal7
-cs12_palhi .byte >cs12_pal2,>cs12_pal3,>cs12_pal4,>cs12_pal5,>cs12_pal7
-cs12_h0lo .byte <cs12_head2_0,<cs12_head3_0,<cs12_head4_0,<cs12_head5_0,<cs12_head7_0
-cs12_h0hi .byte >cs12_head2_0,>cs12_head3_0,>cs12_head4_0,>cs12_head5_0,>cs12_head7_0
-cs12_h0w .byte (-cs12_headlen2_0)&31,(-cs12_headlen3_0)&31,(-cs12_headlen4_0)&31,(-cs12_headlen5_0)&31,(-cs12_headlen7_0)&31
-cs12_h1lo .byte <cs12_head2_1,<cs12_head3_1,<cs12_head4_1,<cs12_head5_1,<cs12_head7_1
-cs12_h1hi .byte >cs12_head2_1,>cs12_head3_1,>cs12_head4_1,>cs12_head5_1,>cs12_head7_1
-cs12_h1w .byte (-cs12_headlen2_1)&31,(-cs12_headlen3_1)&31,(-cs12_headlen4_1)&31,(-cs12_headlen5_1)&31,(-cs12_headlen7_1)&31
+cs12_scenes .byte 2
+cs12_kind .byte 1
+cs12_pagelo .byte <cs12_text2
+cs12_pagehi .byte >cs12_text2
+cs12_dlllo .byte <cs12_dll2
+cs12_dllhi .byte >cs12_dll2
+cs12_pallo .byte <cs12_pal2
+cs12_palhi .byte >cs12_pal2
+cs12_dllblo .byte <cs12_dllb2
+cs12_dllbhi .byte >cs12_dllb2
+cs12_h0lo .byte <cs12_head2_0
+cs12_h0hi .byte >cs12_head2_0
+cs12_h0w .byte (-cs12_headlen2_0)&31
+cs12_h1lo .byte <cs12_head2_1
+cs12_h1hi .byte >cs12_head2_1
+cs12_h1w .byte (-cs12_headlen2_1)&31
 cs12_text2
   .byte 0,14,28,37,0,30,18,25,28,24,15,0,45,45,0,29,15,13,30,25,28,0,3,0
   .byte 18,11,36,11,28,14,0,11,22,15,28,30,64,16,25,28,30,28,15,29,29,0,19,29
@@ -1226,79 +1084,3 @@ cs12_text2
   .byte 12,31,30,0,30,18,19,29,64,29,18,19,26,0,30,31,28,24,29,0,25,24,0,11
   .byte 0,14,19,23,15,37,0,30,19,23,15,0,30,25,64,28,15,13,22,11,19,23,0,25
   .byte 31,28,0,29,21,35,22,19,24,15,39,66
-cs12_text3
-  .byte 0,14,28,37,0,30,18,25,28,24,15,0,45,45,0,29,15,13,30,25,28,0,4,0
-  .byte 18,11,36,11,28,14,0,11,22,15,28,30,64,12,11,30,30,22,15,0,23,25,32,15
-  .byte 29,0,30,25,0,29,15,11,37,0,11,28,23,25,28,15,14,64,17,31,24,12,25,11
-  .byte 30,29,0,18,25,22,14,0,30,18,15,0,13,18,11,24,24,15,22,29,38,0,29,26
-  .byte 28,11,35,19,24,17,64,16,11,24,29,0,11,24,14,0,28,19,24,17,29,0,25,16
-  .byte 0,16,19,28,15,37,64,64,29,25,24,11,28,0,14,15,30,15,13,30,29,0,22,15
-  .byte 32,19,11,30,18,11,24,44,0,11,64,14,28,15,11,14,24,25,31,17,18,30,0,22
-  .byte 25,24,17,15,28,0,30,18,11,24,0,35,25,31,28,0,29,13,28,15,15,24,39,65
-  .byte 1,13,11,26,30,37,0,23,11,35,11,0,21,15,29,30,28,15,22,0,45,45,0,17
-  .byte 11,23,23,11,43,2,64,29,33,25,28,14,0,19,29,0,29,19,24,17,19,24,17,38
-  .byte 0,29,25,11,21,19,24,17,0,31,26,0,30,18,15,19,28,64,16,19,28,15,37,64
-  .byte 64,19,41,22,22,0,29,19,24,21,0,30,18,15,0,17,31,24,12,25,11,30,29,38
-  .byte 0,30,18,15,24,0,13,11,28,32,15,64,31,26,0,22,15,32,19,11,30,18,11,24
-  .byte 41,29,0,12,28,19,14,17,15,37,0,21,15,15,26,0,30,18,11,30,64,16,15,15
-  .byte 14,0,25,26,15,24,38,0,24,11,30,18,11,24,39,66
-cs12_text4
-  .byte 0,14,28,37,0,30,18,25,28,24,15,0,45,45,0,29,15,13,30,25,28,0,5,0
-  .byte 18,11,36,11,28,14,0,11,22,15,28,30,64,29,13,25,28,13,18,15,14,0,29,11
-  .byte 24,14,29,0,11,18,15,11,14,37,0,30,18,15,0,29,33,11,28,23,0,28,31,24
-  .byte 29,64,29,31,26,26,22,35,0,30,28,11,19,24,29,0,25,24,0,14,15,29,15,28
-  .byte 30,0,28,11,19,22,29,37,64,14,15,28,11,19,22,0,30,18,15,23,37,64,64,11
-  .byte 24,14,0,33,11,30,13,18,0,30,18,15,0,14,31,24,15,29,39,0,29,13,11,24
-  .byte 29,0,29,18,25,33,0,11,64,18,31,17,15,0,14,31,24,15,0,33,35,28,23,0
-  .byte 31,24,14,15,28,17,28,25,31,24,14,37,0,21,15,15,26,64,23,25,32,19,24,17
-  .byte 39,65
-  .byte 1,13,11,26,30,37,0,23,11,35,11,0,21,15,29,30,28,15,22,0,45,45,0,17
-  .byte 11,23,23,11,43,2,64,30,18,15,35,0,11,28,15,0,29,30,28,19,26,26,19,24
-  .byte 17,0,25,31,28,0,13,25,24,30,19,24,15,24,30,29,64,12,11,28,15,37,0,24
-  .byte 25,30,0,25,24,0,23,35,0,33,11,30,13,18,37,64,64,19,0,29,26,25,30,30
-  .byte 15,14,0,16,19,17,31,28,15,43,15,19,17,18,30,0,14,31,29,30,0,29,26,25
-  .byte 31,30,29,37,64,19,24,30,15,28,13,15,26,30,19,24,17,0,30,18,15,0,13,25
-  .byte 24,32,25,35,0,16,19,28,29,30,37,0,18,25,22,14,64,25,24,38,0,24,11,30
-  .byte 18,11,24,39,66
-cs12_text5
-  .byte 0,14,28,37,0,30,18,25,28,24,15,0,45,45,0,29,15,13,30,25,28,0,6,0
-  .byte 18,11,36,11,28,14,0,11,22,15,28,30,64,26,25,22,11,28,0,12,22,19,36,36
-  .byte 11,28,14,0,19,24,0,29,15,13,30,25,28,0,6,39,0,16,19,15,28,13,15,64
-  .byte 33,19,24,14,29,0,12,31,16,16,15,30,0,35,25,31,28,0,29,18,19,26,38,0
-  .byte 11,24,14,0,16,11,22,22,19,24,17,64,19,13,15,0,12,22,25,13,21,29,0,29
-  .byte 18,25,30,29,37,64,64,30,18,15,0,17,22,11,13,19,15,28,0,13,28,11,33,22
-  .byte 15,28,0,19,29,0,13,28,11,13,21,19,24,17,0,30,18,15,64,19,13,15,0,29
-  .byte 18,15,22,16,37,0,19,16,0,19,30,29,0,14,28,19,22,22,0,18,19,30,29,0
-  .byte 30,18,15,64,30,28,15,24,13,18,38,0,30,18,15,0,13,28,31,29,30,0,29,18
-  .byte 11,30,30,15,28,29,39,65
-  .byte 1,13,11,26,30,37,0,23,11,35,11,0,21,15,29,30,28,15,22,0,45,45,0,17
-  .byte 11,23,23,11,43,2,64,33,19,24,14,0,29,18,15,11,28,0,19,29,0,32,19,13
-  .byte 19,25,31,29,0,14,25,33,24,0,18,15,28,15,39,0,30,18,15,64,29,30,19,13
-  .byte 21,0,19,29,0,21,19,13,21,19,24,17,0,11,24,14,0,16,28,25,29,30,0,19
-  .byte 29,64,13,28,15,15,26,19,24,17,0,31,26,0,30,18,15,0,13,11,24,25,26,35
-  .byte 37,64,64,12,31,30,0,14,25,24,41,30,0,29,33,15,11,30,0,30,18,15,0,13
-  .byte 25,22,14,37,0,30,18,15,0,29,33,25,28,14,64,29,30,11,35,29,0,18,25,30
-  .byte 0,11,29,0,22,25,24,17,0,11,29,0,19,30,0,21,15,15,26,29,64,16,15,15
-  .byte 14,19,24,17,0,25,24,0,30,18,15,19,28,0,16,19,28,15,39,0,26,28,19,23
-  .byte 15,0,23,35,64,12,25,25,29,30,15,28,29,39,66
-cs12_text7
-  .byte 0,14,28,37,0,30,18,25,28,24,15,0,45,45,0,29,15,13,30,25,28,0,8,0
-  .byte 18,11,36,11,28,14,0,11,22,15,28,30,64,35,25,31,41,28,15,0,25,32,15,28
-  .byte 0,30,18,15,0,23,25,25,24,38,0,23,11,35,11,38,0,12,31,30,64,33,11,30
-  .byte 13,18,0,35,25,31,28,0,29,19,34,39,0,28,11,19,22,0,12,11,29,15,29,0
-  .byte 16,19,28,15,64,28,25,13,21,15,30,29,0,16,28,25,23,0,12,15,18,19,24,14
-  .byte 39,64,64,35,25,31,28,0,28,11,14,11,28,0,18,19,29,29,15,29,0,11,30,0
-  .byte 15,11,13,18,0,22,11,31,24,13,18,37,64,33,11,30,13,18,0,16,25,28,0,28
-  .byte 15,14,0,11,24,14,0,35,15,22,22,25,33,0,12,22,19,24,21,29,0,11,30,64
-  .byte 29,13,28,15,15,24,0,12,25,30,30,25,23,39,0,11,18,15,11,14,0,18,25,32
-  .byte 15,28,29,0,30,18,15,0,23,11,29,29,64,14,28,19,32,15,28,0,13,11,24,24
-  .byte 25,24,37,65
-  .byte 1,13,11,26,30,37,0,23,11,35,11,0,21,15,29,30,28,15,22,0,45,45,0,17
-  .byte 11,23,23,11,43,2,64,29,24,15,11,21,35,0,14,15,32,19,22,29,0,16,19,28
-  .byte 19,24,17,0,28,25,13,21,15,30,29,0,11,30,0,23,35,64,30,11,19,22,26,19
-  .byte 26,15,29,39,0,23,35,0,28,15,11,28,0,28,11,14,11,28,0,20,31,29,30,64
-  .byte 16,22,11,29,18,15,14,0,28,15,14,37,64,64,30,18,15,35,0,13,11,24,41,30
-  .byte 0,18,19,30,0,33,18,11,30,0,30,18,15,35,0,13,11,24,41,30,64,13,11,30
-  .byte 13,18,37,0,30,28,11,24,27,31,19,22,19,30,35,0,12,11,29,15,0,17,15,30
-  .byte 29,64,22,19,12,15,28,11,30,15,14,0,30,25,14,11,35,39,0,15,35,15,29,0
-  .byte 25,24,0,23,35,0,29,19,34,39,66
