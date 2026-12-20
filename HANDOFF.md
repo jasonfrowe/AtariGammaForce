@@ -21,7 +21,7 @@ Cutscene graphics pass:
 
 ## Backlog
 - [x] Title: the ship either side of the logo (src/title.bas).
-- [x] Title: glints drifting down the sea either side of the logo (the explosion's flash frame in palette 5; no new sprite).
+- [-] Title: glints drifting down the sea: tried (99bcd5c, the explosion's flash frame) and dropped; not wanted.
 - [x] Portraits: Maya, Thorne and Gamma redrawn after the concept art (Gamma's shows only in the manual:
       it speaks in act 3, a full-picture scene).
 - [x] README: the story's screenshots; the title shot and the GIF retaken (make_gif.py: NOCUT for the stages).

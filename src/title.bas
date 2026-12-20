@@ -15,11 +15,6 @@ title2
   for i = 0 to NX1 : xt[i] = 0 : next
   temp9 = 30
   if selstage = 0 then selstage = 1
-  rem the glints on the sea (in the enemies' arrays: idle on the title):
-  rem x, y, and when each twinkles
-  for k = 0 to 5
-  exh[k] = glintx[k] : eyh[k] = glinty[k] : etimer[k] = k * 23
-  next
   asm
   jsr hud_hide
 end
@@ -43,25 +38,6 @@ title_loop
   jsr pf_frame
 end
   tick = tick + 1
-  rem glints on the sea: the explosion's first frame (a small diamond in
-  rem its color 3) in palette 5's pale cyan, drifting down a line every
-  rem other frame, each shown for 40 of every 64 frames. Three each side
-  rem of the logo, above the menu (among the letters they were noise);
-  rem drawn first, so the ships pass over them
-  pimg = IMG_EXPL : pframe = 0 : ppal = 5
-  temp1 = tick & 1
-  for k = 0 to 5
-  if temp1 then eyh[k] = eyh[k] + 1
-  if eyh[k] >= 160 then eyh[k] = 16 : temp2 = rand & 15 : exh[k] = temp2 + glintx[k]
-  temp2 = tick + etimer[k]
-  temp2 = temp2 & 63
-  if temp2 >= 40 then goto title_noglint
-  px = exh[k] : py = eyh[k]
-  asm
-  jsr pf_drawimg
-end
-title_noglint
-  next
   rem the logo, GAMMA over FORCE, in palette 4
   pframe = 0 : ppal = 4 : px = 34
   pimg = IMG_LOGO_GAMMA : py = 70
@@ -143,10 +119,3 @@ title_fire
   if temp3 = 0 then goto title_loop
   if temp9 > 0 then goto title_loop
   goto title_go
-
-  data glintx
-  4, 4, 4, 132, 132, 132
-end
-  data glinty
-  16, 64, 112, 40, 88, 136
-end
