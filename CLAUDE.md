@@ -39,6 +39,8 @@ so an animated element needs a color used nowhere else in that picture.
   Palettes 6 and 7 are reserved (amber header, hazard stripe / white text).
 - A picture is one 4 KB 160A graphics block ($A000) per bank; text is 320A via NMI mode switch at the stripe.
 - MARIA DMA: keep objects per zone low (cutscene busiest zone today: 11). The main game is near its DMA/CPU limit.
-- ROM is tight in game banks (1, 2, 8, 12 have <200 bytes). Cutscene banks 13–16 have ~2.5–3 KB free.
+- ROM is tight in game banks (1, 8, 12 have <200 bytes). Cutscene banks 13–16 have ~2–3 KB free.
+  Bank 2's reported 188 bytes is only after the title song; the title code's real room is the gap before
+  `$B700` (`src/asm/titlepad.asm`): ~1.2 KB.
 - Commit style: one-line imperative subject naming the area ("Cutscenes: ...", "Act 3 picture: ..."), prose body explaining why.
 - Keep README, `docs/ENGINE.md` and the manual in step when behavior changes.

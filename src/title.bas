@@ -48,6 +48,18 @@ end
   asm
   jsr pf_drawimg
 end
+  rem the ship either side of the logo, bobbing in turn
+  temp5 = tick & 32
+  pimg = IMG_SHIP : ppal = 3 : px = 10 : py = 86
+  if temp5 then py = 88
+  asm
+  jsr pf_drawimg
+end
+  px = 134 : py = 88
+  if temp5 then py = 86
+  asm
+  jsr pf_drawimg
+end
   tpal = 3
   tzone = 2 : temp1 = TXT_ATARI : gosub text
   rem the starting stage: left and right choose (and past the last, the

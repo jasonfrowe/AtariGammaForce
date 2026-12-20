@@ -19,10 +19,16 @@ Cutscene graphics pass:
 - Verified: emulator screenshots of all five scenes (act3 via STAGE9TEST, act1 STAGE6TEST, act2 STAGE8TEST,
   epilogue by `poke 2344 06` = bstate 6 during play); `tools/test_scroll.sh` 0 bad lines.
 
-## Known / next
-- Pre-existing: the last overscan line (243) is half-painted the picture's background in every cutscene.
-- Possible next: portrait touch-ups (Maya's visor/eyes), animated portraits (mouth/blink via the RAM portrait DLs at $1C00),
-  per-zone background gradients (more NMIs; risky — see commit d7fcb2a).
+## Backlog
+- [x] Title: the ship either side of the logo (src/title.bas).
+- [ ] Title: glints drifting down the sea (needs a new 2-4 px sprite in the shared sheet, bank 17's gfx).
+- [ ] Portraits: Maya's visor and eyes, Gamma's eye (art only, 32x48, 2 palettes). <- next
+- [ ] README: add the new cutscenes (screenshots or a GIF).
+- [ ] Jukebox: a picture for the stage each track belongs to (bank 11, ~1.2 KB free).
+- [ ] Briefings for stages 2-5 and 7: scene pictures (bank 12 has 166 bytes: needs a move to a roomier bank).
+- [ ] Portraits: blink / mouth flap while the text types (portrait DLs are in RAM at $1C00).
+- [ ] Cutscenes: per-zone background gradients (more NMIs; risky, see d7fcb2a).
+- [ ] Pre-existing: the last overscan line (243) is half-painted the picture's background in every cutscene.
 
 ## Verify a cutscene change
 1. `.venv/bin/python tools/cutscene7800.py check storyboard/panels/<name>.png`
