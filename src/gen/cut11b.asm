@@ -344,7 +344,7 @@ cs11_bottom
      sta P7C3
      rts
 
-cs11_pal1 .byte $A1,$01,$A0,$A5,$03,$0B,$A5,$08,$A0,$A5,$08,$9A,$A5,$37,$A0,$A0,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
+cs11_pal1 .byte $A1,$46,$A2,$A4,$A2,$A4,$A6,$0F,$A6,$AC,$93,$98,$9E,$04,$0A,$A4,$A4,$A9,$0E,$2A,$2A,$2A,$35,$29,$EC
 cs11_dlstripe
   .byte <(cut_stripe11+0),248,>(cut_stripe11+0),0
   .byte <(cut_stripe11+0),248,>(cut_stripe11+0),32
@@ -408,47 +408,49 @@ cs11_dlrow12
 cs11_rowlo .byte <$1900,<$1924,<$1948,<$196C,<$1990,<$19B4,<$19D8,<$19FC,<$1A20,<$1A44,<$1A68,<$1A8C,<$1AB0
 cs11_rowhi .byte >$1900,>$1924,>$1948,>$196C,>$1990,>$19B4,>$19D8,>$19FC,>$1A20,>$1A44,>$1A68,>$1A8C,>$1AB0
 cs11_dlpic1_0
-  .byte <(cut_prologue0+0),30,>(cut_prologue0+0),0
-  .byte <(cut_prologue0+2),158,>(cut_prologue0+2),8
-  .byte <(cut_prologue0+4),2,>(cut_prologue0+4),16
-  .byte <(cut_prologue0+34),30,>(cut_prologue0+34),136
-  .byte <(cut_prologue0+36),158,>(cut_prologue0+36),144
-  .byte <(cut_prologue0+38),30,>(cut_prologue0+38),152
+  .byte <(cut_prologue0+0),14,>(cut_prologue0+0),0
+  .byte <(cut_prologue0+18),60,>(cut_prologue0+18),72
+  .byte <(cut_prologue0+22),14,>(cut_prologue0+22),88
   .byte 0,0
 cs11_dlpic1_1
-  .byte <(cut_prologue1+0),26,>(cut_prologue1+0),0
-  .byte <(cut_prologue1+6),152,>(cut_prologue1+6),24
-  .byte <(cut_prologue1+14),20,>(cut_prologue1+14),56
-  .byte <(cut_prologue1+26),152,>(cut_prologue1+26),104
-  .byte <(cut_prologue1+34),26,>(cut_prologue1+34),136
+  .byte <(cut_prologue1+0),18,>(cut_prologue1+0),0
+  .byte <(cut_prologue1+14),62,>(cut_prologue1+14),56
+  .byte <(cut_prologue1+16),88,>(cut_prologue1+16),64
+  .byte <(cut_prologue1+24),62,>(cut_prologue1+24),96
+  .byte <(cut_prologue1+26),18,>(cut_prologue1+26),104
   .byte 0,0
 cs11_dlpic1_2
-  .byte <(cut_prologue2+0),2,>(cut_prologue2+0),0
-  .byte <(cut_prologue2+30),22,>(cut_prologue2+30),120
+  .byte <(cut_prologue2+0),18,>(cut_prologue2+0),0
+  .byte <(cut_prologue2+14),62,>(cut_prologue2+14),56
+  .byte <(cut_prologue2+16),88,>(cut_prologue2+16),64
+  .byte <(cut_prologue2+24),62,>(cut_prologue2+24),96
+  .byte <(cut_prologue2+26),18,>(cut_prologue2+26),104
   .byte 0,0
 cs11_dlpic1_3
-  .byte <(cut_prologue3+0),14,>(cut_prologue3+0),0
-  .byte <(cut_prologue3+18),60,>(cut_prologue3+18),72
-  .byte <(cut_prologue3+22),14,>(cut_prologue3+22),88
+  .byte <(cut_prologue3+0),20,>(cut_prologue3+0),0
+  .byte <(cut_prologue3+12),122,>(cut_prologue3+12),48
+  .byte <(cut_prologue3+18),156,>(cut_prologue3+18),72
+  .byte <(cut_prologue3+22),122,>(cut_prologue3+22),88
+  .byte <(cut_prologue3+28),20,>(cut_prologue3+28),112
   .byte 0,0
 cs11_dlpic1_4
-  .byte <(cut_prologue4+0),92,>(cut_prologue4+0),0
-  .byte <(cut_prologue4+4),30,>(cut_prologue4+4),16
-  .byte <(cut_prologue4+6),84,>(cut_prologue4+6),24
-  .byte <(cut_prologue4+18),60,>(cut_prologue4+18),72
-  .byte <(cut_prologue4+22),86,>(cut_prologue4+22),88
-  .byte <(cut_prologue4+32),30,>(cut_prologue4+32),128
-  .byte <(cut_prologue4+34),90,>(cut_prologue4+34),136
+  .byte <(cut_prologue4+0),28,>(cut_prologue4+0),0
+  .byte <(cut_prologue4+4),188,>(cut_prologue4+4),16
+  .byte <(cut_prologue4+8),30,>(cut_prologue4+8),32
+  .byte <(cut_prologue4+10),124,>(cut_prologue4+10),40
+  .byte <(cut_prologue4+14),190,>(cut_prologue4+14),56
+  .byte <(cut_prologue4+16),30,>(cut_prologue4+16),64
+  .byte <(cut_prologue4+18),154,>(cut_prologue4+18),72
+  .byte <(cut_prologue4+24),30,>(cut_prologue4+24),96
+  .byte <(cut_prologue4+26),124,>(cut_prologue4+26),104
+  .byte <(cut_prologue4+30),22,>(cut_prologue4+30),120
   .byte 0,0
 cs11_dlpic1_5
-  .byte <(cut_prologue5+0),86,>(cut_prologue5+0),0
-  .byte <(cut_prologue5+10),30,>(cut_prologue5+10),40
-  .byte <(cut_prologue5+12),90,>(cut_prologue5+12),48
-  .byte <(cut_prologue5+18),124,>(cut_prologue5+18),72
-  .byte <(cut_prologue5+22),94,>(cut_prologue5+22),88
-  .byte <(cut_prologue5+24),30,>(cut_prologue5+24),96
-  .byte <(cut_prologue5+26),84,>(cut_prologue5+26),104
-  .byte <(cut_prologue5+38),30,>(cut_prologue5+38),152
+  .byte <(cut_prologue5+0),182,>(cut_prologue5+0),0
+  .byte <(cut_prologue5+10),126,>(cut_prologue5+10),40
+  .byte <(cut_prologue5+12),16,>(cut_prologue5+12),48
+  .byte <(cut_prologue5+28),126,>(cut_prologue5+28),112
+  .byte <(cut_prologue5+30),182,>(cut_prologue5+30),120
   .byte 0,0
 cs11_dll1
   .byte $46,>cs11_dlnone,<cs11_dlnone

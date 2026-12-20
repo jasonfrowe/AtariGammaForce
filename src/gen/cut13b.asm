@@ -344,7 +344,7 @@ cs13_bottom
      sta P7C3
      rts
 
-cs13_pal6 .byte $00,$04,$06,$0F,$04,$06,$37,$03,$0B,$63,$0F,$63,$9B,$63,$84,$9B,$0F,$84,$9B,$2A,$2A,$2A,$35,$29,$EC
+cs13_pal6 .byte $00,$04,$06,$0F,$04,$06,$37,$03,$0F,$63,$63,$84,$9C,$0F,$84,$9E,$0F,$61,$63,$2A,$2A,$2A,$35,$29,$EC
 cs13_dlstripe
   .byte <(cut_stripe13+0),248,>(cut_stripe13+0),0
   .byte <(cut_stripe13+0),248,>(cut_stripe13+0),32
@@ -423,38 +423,38 @@ cs13_dlpic6_1
   .byte <(cut_act11+36),28,>(cut_act11+36),144
   .byte 0,0
 cs13_dlpic6_2
-  .byte <(cut_act12+0),14,>(cut_act12+0),0
+  .byte <(cut_act12+0),24,>(cut_act12+0),0
+  .byte <(cut_act12+8),190,>(cut_act12+8),32
+  .byte <(cut_act12+10),30,>(cut_act12+10),40
+  .byte <(cut_act12+12),190,>(cut_act12+12),48
+  .byte <(cut_act12+14),30,>(cut_act12+14),56
+  .byte <(cut_act12+16),190,>(cut_act12+16),64
   .byte <(cut_act12+18),92,>(cut_act12+18),72
-  .byte <(cut_act12+22),20,>(cut_act12+22),88
-  .byte <(cut_act12+34),94,>(cut_act12+34),136
+  .byte <(cut_act12+22),190,>(cut_act12+22),88
+  .byte <(cut_act12+24),30,>(cut_act12+24),96
+  .byte <(cut_act12+26),190,>(cut_act12+26),104
+  .byte <(cut_act12+28),26,>(cut_act12+28),112
+  .byte <(cut_act12+34),126,>(cut_act12+34),136
   .byte <(cut_act12+36),28,>(cut_act12+36),144
   .byte 0,0
 cs13_dlpic6_3
-  .byte <(cut_act13+0),92,>(cut_act13+0),0
-  .byte <(cut_act13+4),126,>(cut_act13+4),16
-  .byte <(cut_act13+6),92,>(cut_act13+6),24
-  .byte <(cut_act13+10),124,>(cut_act13+10),40
-  .byte <(cut_act13+14),82,>(cut_act13+14),56
-  .byte <(cut_act13+28),122,>(cut_act13+28),112
-  .byte <(cut_act13+34),90,>(cut_act13+34),136
+  .byte <(cut_act13+0),30,>(cut_act13+0),0
+  .byte <(cut_act13+2),176,>(cut_act13+2),8
+  .byte <(cut_act13+18),92,>(cut_act13+18),72
+  .byte <(cut_act13+22),176,>(cut_act13+22),88
+  .byte <(cut_act13+38),30,>(cut_act13+38),152
   .byte 0,0
 cs13_dlpic6_4
-  .byte <(cut_act14+0),88,>(cut_act14+0),0
-  .byte <(cut_act14+8),122,>(cut_act14+8),32
-  .byte <(cut_act14+14),156,>(cut_act14+14),56
-  .byte <(cut_act14+18),186,>(cut_act14+18),72
-  .byte <(cut_act14+24),154,>(cut_act14+24),96
-  .byte <(cut_act14+30),126,>(cut_act14+30),120
-  .byte <(cut_act14+32),88,>(cut_act14+32),128
+  .byte <(cut_act14+0),184,>(cut_act14+0),0
+  .byte <(cut_act14+8),104,>(cut_act14+8),32
+  .byte <(cut_act14+32),184,>(cut_act14+32),128
   .byte 0,0
 cs13_dlpic6_5
-  .byte <(cut_act15+0),94,>(cut_act15+0),0
-  .byte <(cut_act15+2),126,>(cut_act15+2),8
-  .byte <(cut_act15+4),158,>(cut_act15+4),16
-  .byte <(cut_act15+6),168,>(cut_act15+6),24
-  .byte <(cut_act15+30),154,>(cut_act15+30),120
-  .byte <(cut_act15+36),126,>(cut_act15+36),144
-  .byte <(cut_act15+38),94,>(cut_act15+38),152
+  .byte <(cut_act15+0),190,>(cut_act15+0),0
+  .byte <(cut_act15+2),120,>(cut_act15+2),8
+  .byte <(cut_act15+10),138,>(cut_act15+10),40
+  .byte <(cut_act15+32),122,>(cut_act15+32),128
+  .byte <(cut_act15+38),190,>(cut_act15+38),152
   .byte 0,0
 cs13_dll6
   .byte $46,>cs13_dlnone,<cs13_dlnone

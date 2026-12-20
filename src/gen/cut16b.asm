@@ -344,7 +344,7 @@ cs16_bottom
      sta P7C3
      rts
 
-cs16_pal10 .byte $00,$0F,$91,$98,$27,$7E,$91,$27,$2F,$2F,$03,$0B,$0B,$00,$00,$00,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
+cs16_pal10 .byte $00,$18,$1B,$1E,$12,$14,$18,$0E,$96,$9C,$0E,$91,$96,$1D,$2C,$91,$04,$08,$0C,$2A,$2A,$2A,$35,$29,$EC
 cs16_dlstripe
   .byte <(cut_stripe16+0),248,>(cut_stripe16+0),0
   .byte <(cut_stripe16+0),248,>(cut_stripe16+0),32
@@ -408,54 +408,69 @@ cs16_dlrow12
 cs16_rowlo .byte <$1900,<$1924,<$1948,<$196C,<$1990,<$19B4,<$19D8,<$19FC,<$1A20,<$1A44,<$1A68,<$1A8C,<$1AB0
 cs16_rowhi .byte >$1900,>$1924,>$1948,>$196C,>$1990,>$19B4,>$19D8,>$19FC,>$1A20,>$1A44,>$1A68,>$1A8C,>$1AB0
 cs16_dlpic10_0
-  .byte <(cut_epilogue0+0),50,>(cut_epilogue0+0),0
-  .byte <(cut_epilogue0+14),20,>(cut_epilogue0+14),56
-  .byte <(cut_epilogue0+26),62,>(cut_epilogue0+26),104
-  .byte <(cut_epilogue0+28),22,>(cut_epilogue0+28),112
-  .byte <(cut_epilogue0+38),62,>(cut_epilogue0+38),152
+  .byte <(cut_epilogue0+0),24,>(cut_epilogue0+0),0
+  .byte <(cut_epilogue0+8),60,>(cut_epilogue0+8),32
+  .byte <(cut_epilogue0+12),16,>(cut_epilogue0+12),48
+  .byte <(cut_epilogue0+28),92,>(cut_epilogue0+28),112
+  .byte <(cut_epilogue0+32),126,>(cut_epilogue0+32),128
+  .byte <(cut_epilogue0+34),158,>(cut_epilogue0+34),136
+  .byte <(cut_epilogue0+36),28,>(cut_epilogue0+36),144
   .byte 0,0
 cs16_dlpic10_1
-  .byte <(cut_epilogue1+0),50,>(cut_epilogue1+0),0
+  .byte <(cut_epilogue1+0),24,>(cut_epilogue1+0),0
+  .byte <(cut_epilogue1+8),58,>(cut_epilogue1+8),32
   .byte <(cut_epilogue1+14),26,>(cut_epilogue1+14),56
-  .byte <(cut_epilogue1+20),62,>(cut_epilogue1+20),80
-  .byte <(cut_epilogue1+22),30,>(cut_epilogue1+22),88
-  .byte <(cut_epilogue1+24),62,>(cut_epilogue1+24),96
-  .byte <(cut_epilogue1+26),22,>(cut_epilogue1+26),104
-  .byte <(cut_epilogue1+36),60,>(cut_epilogue1+36),144
+  .byte <(cut_epilogue1+20),190,>(cut_epilogue1+20),80
+  .byte <(cut_epilogue1+22),94,>(cut_epilogue1+22),88
+  .byte <(cut_epilogue1+24),30,>(cut_epilogue1+24),96
+  .byte <(cut_epilogue1+26),92,>(cut_epilogue1+26),104
+  .byte <(cut_epilogue1+30),126,>(cut_epilogue1+30),120
+  .byte <(cut_epilogue1+32),154,>(cut_epilogue1+32),128
+  .byte <(cut_epilogue1+38),30,>(cut_epilogue1+38),152
   .byte 0,0
 cs16_dlpic10_2
-  .byte <(cut_epilogue2+0),90,>(cut_epilogue2+0),0
-  .byte <(cut_epilogue2+6),56,>(cut_epilogue2+6),24
-  .byte <(cut_epilogue2+14),24,>(cut_epilogue2+14),56
-  .byte <(cut_epilogue2+22),60,>(cut_epilogue2+22),88
-  .byte <(cut_epilogue2+26),18,>(cut_epilogue2+26),104
+  .byte <(cut_epilogue2+0),24,>(cut_epilogue2+0),0
+  .byte <(cut_epilogue2+8),58,>(cut_epilogue2+8),32
+  .byte <(cut_epilogue2+14),28,>(cut_epilogue2+14),56
+  .byte <(cut_epilogue2+18),184,>(cut_epilogue2+18),72
+  .byte <(cut_epilogue2+26),92,>(cut_epilogue2+26),104
+  .byte <(cut_epilogue2+30),126,>(cut_epilogue2+30),120
+  .byte <(cut_epilogue2+32),154,>(cut_epilogue2+32),128
+  .byte <(cut_epilogue2+38),30,>(cut_epilogue2+38),152
   .byte 0,0
 cs16_dlpic10_3
-  .byte <(cut_epilogue3+0),88,>(cut_epilogue3+0),0
-  .byte <(cut_epilogue3+8),56,>(cut_epilogue3+8),32
-  .byte <(cut_epilogue3+16),30,>(cut_epilogue3+16),64
-  .byte <(cut_epilogue3+18),122,>(cut_epilogue3+18),72
-  .byte <(cut_epilogue3+24),18,>(cut_epilogue3+24),96
-  .byte <(cut_epilogue3+38),62,>(cut_epilogue3+38),152
+  .byte <(cut_epilogue3+0),24,>(cut_epilogue3+0),0
+  .byte <(cut_epilogue3+8),58,>(cut_epilogue3+8),32
+  .byte <(cut_epilogue3+14),28,>(cut_epilogue3+14),56
+  .byte <(cut_epilogue3+18),186,>(cut_epilogue3+18),72
+  .byte <(cut_epilogue3+24),30,>(cut_epilogue3+24),96
+  .byte <(cut_epilogue3+26),92,>(cut_epilogue3+26),104
+  .byte <(cut_epilogue3+30),126,>(cut_epilogue3+30),120
+  .byte <(cut_epilogue3+32),158,>(cut_epilogue3+32),128
+  .byte <(cut_epilogue3+34),126,>(cut_epilogue3+34),136
+  .byte <(cut_epilogue3+36),158,>(cut_epilogue3+36),144
+  .byte <(cut_epilogue3+38),30,>(cut_epilogue3+38),152
   .byte 0,0
 cs16_dlpic10_4
-  .byte <(cut_epilogue4+0),88,>(cut_epilogue4+0),0
-  .byte <(cut_epilogue4+8),56,>(cut_epilogue4+8),32
-  .byte <(cut_epilogue4+16),30,>(cut_epilogue4+16),64
-  .byte <(cut_epilogue4+18),122,>(cut_epilogue4+18),72
-  .byte <(cut_epilogue4+24),30,>(cut_epilogue4+24),96
-  .byte <(cut_epilogue4+26),62,>(cut_epilogue4+26),104
-  .byte <(cut_epilogue4+28),20,>(cut_epilogue4+28),112
+  .byte <(cut_epilogue4+0),24,>(cut_epilogue4+0),0
+  .byte <(cut_epilogue4+8),58,>(cut_epilogue4+8),32
+  .byte <(cut_epilogue4+14),20,>(cut_epilogue4+14),56
+  .byte <(cut_epilogue4+26),92,>(cut_epilogue4+26),104
+  .byte <(cut_epilogue4+30),124,>(cut_epilogue4+30),120
+  .byte <(cut_epilogue4+34),158,>(cut_epilogue4+34),136
+  .byte <(cut_epilogue4+36),126,>(cut_epilogue4+36),144
+  .byte <(cut_epilogue4+38),30,>(cut_epilogue4+38),152
   .byte 0,0
 cs16_dlpic10_5
-  .byte <(cut_epilogue5+0),88,>(cut_epilogue5+0),0
-  .byte <(cut_epilogue5+8),56,>(cut_epilogue5+8),32
-  .byte <(cut_epilogue5+16),28,>(cut_epilogue5+16),64
-  .byte <(cut_epilogue5+20),62,>(cut_epilogue5+20),80
-  .byte <(cut_epilogue5+22),24,>(cut_epilogue5+22),88
-  .byte <(cut_epilogue5+30),62,>(cut_epilogue5+30),120
-  .byte <(cut_epilogue5+32),30,>(cut_epilogue5+32),128
-  .byte <(cut_epilogue5+34),62,>(cut_epilogue5+34),136
+  .byte <(cut_epilogue5+0),24,>(cut_epilogue5+0),0
+  .byte <(cut_epilogue5+8),58,>(cut_epilogue5+8),32
+  .byte <(cut_epilogue5+14),28,>(cut_epilogue5+14),56
+  .byte <(cut_epilogue5+18),94,>(cut_epilogue5+18),72
+  .byte <(cut_epilogue5+20),190,>(cut_epilogue5+20),80
+  .byte <(cut_epilogue5+22),94,>(cut_epilogue5+22),88
+  .byte <(cut_epilogue5+24),30,>(cut_epilogue5+24),96
+  .byte <(cut_epilogue5+26),90,>(cut_epilogue5+26),104
+  .byte <(cut_epilogue5+32),124,>(cut_epilogue5+32),128
   .byte <(cut_epilogue5+36),28,>(cut_epilogue5+36),144
   .byte 0,0
 cs16_dll10

@@ -344,7 +344,7 @@ cs14_bottom
      sta P7C3
      rts
 
-cs14_pal8 .byte $00,$02,$05,$7E,$05,$53,$56,$36,$53,$56,$02,$05,$53,$04,$08,$05,$05,$0B,$7E,$2A,$2A,$2A,$35,$29,$EC
+cs14_pal8 .byte $00,$02,$05,$28,$52,$55,$58,$02,$05,$54,$34,$3C,$55,$04,$0B,$7E,$04,$08,$08,$2A,$2A,$2A,$35,$29,$EC
 cs14_dlstripe
   .byte <(cut_stripe14+0),248,>(cut_stripe14+0),0
   .byte <(cut_stripe14+0),248,>(cut_stripe14+0),32
@@ -408,43 +408,61 @@ cs14_dlrow12
 cs14_rowlo .byte <$1900,<$1924,<$1948,<$196C,<$1990,<$19B4,<$19D8,<$19FC,<$1A20,<$1A44,<$1A68,<$1A8C,<$1AB0
 cs14_rowhi .byte >$1900,>$1924,>$1948,>$196C,>$1990,>$19B4,>$19D8,>$19FC,>$1A20,>$1A44,>$1A68,>$1A8C,>$1AB0
 cs14_dlpic8_0
-  .byte <(cut_act20+0),2,>(cut_act20+0),0
-  .byte <(cut_act20+30),22,>(cut_act20+30),120
+  .byte <(cut_act20+0),20,>(cut_act20+0),0
+  .byte <(cut_act20+12),158,>(cut_act20+12),48
+  .byte <(cut_act20+14),18,>(cut_act20+14),56
+  .byte <(cut_act20+28),56,>(cut_act20+28),112
+  .byte <(cut_act20+36),158,>(cut_act20+36),144
+  .byte <(cut_act20+38),30,>(cut_act20+38),152
   .byte 0,0
 cs14_dlpic8_1
-  .byte <(cut_act21+0),4,>(cut_act21+0),0
-  .byte <(cut_act21+28),56,>(cut_act21+28),112
-  .byte <(cut_act21+36),28,>(cut_act21+36),144
+  .byte <(cut_act21+0),30,>(cut_act21+0),0
+  .byte <(cut_act21+2),158,>(cut_act21+2),8
+  .byte <(cut_act21+4),26,>(cut_act21+4),16
+  .byte <(cut_act21+10),156,>(cut_act21+10),40
+  .byte <(cut_act21+14),26,>(cut_act21+14),56
+  .byte <(cut_act21+20),94,>(cut_act21+20),80
+  .byte <(cut_act21+22),28,>(cut_act21+22),88
+  .byte <(cut_act21+26),52,>(cut_act21+26),104
+  .byte <(cut_act21+38),30,>(cut_act21+38),152
   .byte 0,0
 cs14_dlpic8_2
   .byte <(cut_act22+0),30,>(cut_act22+0),0
-  .byte <(cut_act22+2),154,>(cut_act22+2),8
-  .byte <(cut_act22+8),12,>(cut_act22+8),32
-  .byte <(cut_act22+28),62,>(cut_act22+28),112
-  .byte <(cut_act22+30),92,>(cut_act22+30),120
-  .byte <(cut_act22+34),62,>(cut_act22+34),136
-  .byte <(cut_act22+36),28,>(cut_act22+36),144
+  .byte <(cut_act22+2),186,>(cut_act22+2),8
+  .byte <(cut_act22+8),152,>(cut_act22+8),32
+  .byte <(cut_act22+16),30,>(cut_act22+16),64
+  .byte <(cut_act22+18),158,>(cut_act22+18),72
+  .byte <(cut_act22+20),28,>(cut_act22+20),80
+  .byte <(cut_act22+24),94,>(cut_act22+24),96
+  .byte <(cut_act22+26),60,>(cut_act22+26),104
+  .byte <(cut_act22+30),124,>(cut_act22+30),120
+  .byte <(cut_act22+34),60,>(cut_act22+34),136
+  .byte <(cut_act22+38),30,>(cut_act22+38),152
   .byte 0,0
 cs14_dlpic8_3
-  .byte <(cut_act23+0),150,>(cut_act23+0),0
-  .byte <(cut_act23+10),24,>(cut_act23+10),40
-  .byte <(cut_act23+18),190,>(cut_act23+18),72
-  .byte <(cut_act23+20),24,>(cut_act23+20),80
-  .byte <(cut_act23+28),126,>(cut_act23+28),112
-  .byte <(cut_act23+30),58,>(cut_act23+30),120
+  .byte <(cut_act23+0),182,>(cut_act23+0),0
+  .byte <(cut_act23+10),156,>(cut_act23+10),40
+  .byte <(cut_act23+14),28,>(cut_act23+14),56
+  .byte <(cut_act23+18),86,>(cut_act23+18),72
+  .byte <(cut_act23+28),56,>(cut_act23+28),112
   .byte <(cut_act23+36),28,>(cut_act23+36),144
   .byte 0,0
 cs14_dlpic8_4
-  .byte <(cut_act24+0),148,>(cut_act24+0),0
-  .byte <(cut_act24+12),28,>(cut_act24+12),48
-  .byte <(cut_act24+16),186,>(cut_act24+16),64
-  .byte <(cut_act24+22),14,>(cut_act24+22),88
+  .byte <(cut_act24+0),180,>(cut_act24+0),0
+  .byte <(cut_act24+12),158,>(cut_act24+12),48
+  .byte <(cut_act24+14),28,>(cut_act24+14),56
+  .byte <(cut_act24+18),126,>(cut_act24+18),72
+  .byte <(cut_act24+20),24,>(cut_act24+20),80
+  .byte <(cut_act24+28),56,>(cut_act24+28),112
+  .byte <(cut_act24+36),158,>(cut_act24+36),144
+  .byte <(cut_act24+38),30,>(cut_act24+38),152
   .byte 0,0
 cs14_dlpic8_5
-  .byte <(cut_act25+0),148,>(cut_act25+0),0
-  .byte <(cut_act25+12),26,>(cut_act25+12),48
-  .byte <(cut_act25+18),190,>(cut_act25+18),72
-  .byte <(cut_act25+20),12,>(cut_act25+20),80
+  .byte <(cut_act25+0),180,>(cut_act25+0),0
+  .byte <(cut_act25+12),16,>(cut_act25+12),48
+  .byte <(cut_act25+28),158,>(cut_act25+28),112
+  .byte <(cut_act25+30),24,>(cut_act25+30),120
+  .byte <(cut_act25+38),158,>(cut_act25+38),152
   .byte 0,0
 cs14_dll8
   .byte $46,>cs14_dlnone,<cs14_dlnone

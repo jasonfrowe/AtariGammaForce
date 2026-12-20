@@ -344,7 +344,7 @@ cs15_bottom
      sta P7C3
      rts
 
-cs15_pal9 .byte $20,$23,$3F,$FA,$28,$34,$FA,$23,$28,$FA,$28,$2C,$34,$0E,$28,$34,$00,$00,$00,$2A,$2A,$2A,$35,$29,$EC
+cs15_pal9 .byte $30,$0F,$96,$9C,$0F,$25,$2A,$2E,$32,$3A,$28,$2E,$32,$28,$2B,$34,$02,$28,$2E,$2A,$2A,$2A,$35,$29,$EC
 cs15_dlstripe
   .byte <(cut_stripe15+0),248,>(cut_stripe15+0),0
   .byte <(cut_stripe15+0),248,>(cut_stripe15+0),32
@@ -408,51 +408,57 @@ cs15_dlrow12
 cs15_rowlo .byte <$1900,<$1924,<$1948,<$196C,<$1990,<$19B4,<$19D8,<$19FC,<$1A20,<$1A44,<$1A68,<$1A8C,<$1AB0
 cs15_rowhi .byte >$1900,>$1924,>$1948,>$196C,>$1990,>$19B4,>$19D8,>$19FC,>$1A20,>$1A44,>$1A68,>$1A8C,>$1AB0
 cs15_dlpic9_0
-  .byte <(cut_act30+0),2,>(cut_act30+0),0
-  .byte <(cut_act30+30),22,>(cut_act30+30),120
+  .byte <(cut_act30+0),14,>(cut_act30+0),0
+  .byte <(cut_act30+18),60,>(cut_act30+18),72
+  .byte <(cut_act30+22),14,>(cut_act30+22),88
   .byte 0,0
 cs15_dlpic9_1
-  .byte <(cut_act31+0),28,>(cut_act31+0),0
-  .byte <(cut_act31+4),122,>(cut_act31+4),16
-  .byte <(cut_act31+10),14,>(cut_act31+10),40
-  .byte <(cut_act31+28),122,>(cut_act31+28),112
-  .byte <(cut_act31+34),26,>(cut_act31+34),136
+  .byte <(cut_act31+0),24,>(cut_act31+0),0
+  .byte <(cut_act31+8),94,>(cut_act31+8),32
+  .byte <(cut_act31+10),26,>(cut_act31+10),40
+  .byte <(cut_act31+16),56,>(cut_act31+16),64
+  .byte <(cut_act31+24),16,>(cut_act31+24),96
   .byte 0,0
 cs15_dlpic9_2
-  .byte <(cut_act32+0),28,>(cut_act32+0),0
-  .byte <(cut_act32+4),120,>(cut_act32+4),16
-  .byte <(cut_act32+12),16,>(cut_act32+12),48
-  .byte <(cut_act32+28),120,>(cut_act32+28),112
-  .byte <(cut_act32+36),28,>(cut_act32+36),144
+  .byte <(cut_act32+0),26,>(cut_act32+0),0
+  .byte <(cut_act32+6),88,>(cut_act32+6),24
+  .byte <(cut_act32+14),30,>(cut_act32+14),56
+  .byte <(cut_act32+16),56,>(cut_act32+16),64
+  .byte <(cut_act32+24),26,>(cut_act32+24),96
+  .byte <(cut_act32+30),92,>(cut_act32+30),120
+  .byte <(cut_act32+34),26,>(cut_act32+34),136
   .byte 0,0
 cs15_dlpic9_3
-  .byte <(cut_act33+0),30,>(cut_act33+0),0
-  .byte <(cut_act33+2),124,>(cut_act33+2),8
-  .byte <(cut_act33+6),28,>(cut_act33+6),24
-  .byte <(cut_act33+10),126,>(cut_act33+10),40
-  .byte <(cut_act33+12),58,>(cut_act33+12),48
-  .byte <(cut_act33+18),94,>(cut_act33+18),72
-  .byte <(cut_act33+20),58,>(cut_act33+20),80
-  .byte <(cut_act33+26),124,>(cut_act33+26),104
-  .byte <(cut_act33+30),30,>(cut_act33+30),120
-  .byte <(cut_act33+32),124,>(cut_act33+32),128
+  .byte <(cut_act33+0),28,>(cut_act33+0),0
+  .byte <(cut_act33+4),92,>(cut_act33+4),16
+  .byte <(cut_act33+8),30,>(cut_act33+8),32
+  .byte <(cut_act33+10),92,>(cut_act33+10),40
+  .byte <(cut_act33+14),116,>(cut_act33+14),56
+  .byte <(cut_act33+26),86,>(cut_act33+26),104
   .byte <(cut_act33+36),28,>(cut_act33+36),144
   .byte 0,0
 cs15_dlpic9_4
-  .byte <(cut_act34+0),24,>(cut_act34+0),0
-  .byte <(cut_act34+8),62,>(cut_act34+8),32
-  .byte <(cut_act34+10),126,>(cut_act34+10),40
-  .byte <(cut_act34+12),50,>(cut_act34+12),48
-  .byte <(cut_act34+26),124,>(cut_act34+26),104
-  .byte <(cut_act34+30),62,>(cut_act34+30),120
-  .byte <(cut_act34+32),24,>(cut_act34+32),128
+  .byte <(cut_act34+0),30,>(cut_act34+0),0
+  .byte <(cut_act34+2),90,>(cut_act34+2),8
+  .byte <(cut_act34+8),124,>(cut_act34+8),32
+  .byte <(cut_act34+12),154,>(cut_act34+12),48
+  .byte <(cut_act34+18),190,>(cut_act34+18),72
+  .byte <(cut_act34+20),126,>(cut_act34+20),80
+  .byte <(cut_act34+22),154,>(cut_act34+22),88
+  .byte <(cut_act34+28),124,>(cut_act34+28),112
+  .byte <(cut_act34+32),90,>(cut_act34+32),128
+  .byte <(cut_act34+38),30,>(cut_act34+38),152
   .byte 0,0
 cs15_dlpic9_5
-  .byte <(cut_act35+0),28,>(cut_act35+0),0
-  .byte <(cut_act35+4),50,>(cut_act35+4),16
-  .byte <(cut_act35+18),156,>(cut_act35+18),72
-  .byte <(cut_act35+22),50,>(cut_act35+22),88
-  .byte <(cut_act35+36),28,>(cut_act35+36),144
+  .byte <(cut_act35+0),30,>(cut_act35+0),0
+  .byte <(cut_act35+2),92,>(cut_act35+2),8
+  .byte <(cut_act35+6),126,>(cut_act35+6),24
+  .byte <(cut_act35+8),152,>(cut_act35+8),32
+  .byte <(cut_act35+16),186,>(cut_act35+16),64
+  .byte <(cut_act35+22),150,>(cut_act35+22),88
+  .byte <(cut_act35+32),124,>(cut_act35+32),128
+  .byte <(cut_act35+36),94,>(cut_act35+36),144
+  .byte <(cut_act35+38),30,>(cut_act35+38),152
   .byte 0,0
 cs15_dll9
   .byte $46,>cs15_dlnone,<cs15_dlnone
